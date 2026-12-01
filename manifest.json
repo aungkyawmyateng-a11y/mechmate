@@ -1,0 +1,10 @@
+{
+  "name": "MechMate by OPPORTUNITY",
+  "short_name": "MechMate",
+  "description": "CNC, Mechanical & Electrical Engineering Calculators by OPPORTUNITY",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090e1a",
+  "theme_color": "#090e1a",
+  "icons": []
+}

@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090e1a" />
+  <meta name="description" content="MechMate by OPPORTUNITY — practical CNC, mechanical and electrical engineering calculators and workshop tools." />
+  <title>MechMate — Engineering Workspace by OPPORTUNITY</title>
+  <style>
+    :root {
+      --bg-main: #090e1a;
+      --bg-header: #111827;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --bg-panel: #0b1324;
+      --border: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --accent-fg: #090d16;
+      --sky: #38bdf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --purple: #c084fc;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding-bottom: 76px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animations */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; stroke-width: 2.5; }
+      50% { opacity: 0.45; stroke-width: 4; }
+    }
+    @keyframes spinCw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinCcw {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes chipFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(26px, -18px) scale(0.4); opacity: 0; }
+    }
+
+    .pulse-highlight {
+      animation: pulseGlow 1.1s infinite ease-in-out;
+    }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 0.8s linear infinite;
+    }
+    .chip-particle {
+      animation: chipFly 0.9s ease-out infinite;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 14px 8px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fbbf24, #ea580c);
+      color: #090d16;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .brand-info h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+
+    .brand-info p {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lang-toggle:active { transform: scale(0.96); }
+
+    /* Main Categories Navigation */
+    .main-cats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .main-cat-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    @media (min-width: 640px) {
+      .main-cat-btn {
+        flex-direction: row;
+        font-size: 12px;
+        padding: 9px 10px;
+      }
+    }
+
+    .main-cat-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    /* Sub Categories Bar */
+    .sub-cat-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 14px 4px;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sub-cat-bar::-webkit-scrollbar { display: none; }
+
+    .sub-cat-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sub-cat-btn.active {
+      background-color: rgba(245, 158, 11, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Workspace */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 14px 20px;
+    }
+
+    .tool-section { display: none; }
+    .tool-section.active { display: block; }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .badge-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Grids & Inputs */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    @media (min-width: 640px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .input-pair { display: flex; gap: 6px; }
+    .input-pair select { width: 80px; flex-shrink: 0; color: var(--accent); font-weight: 700; }
+
+    /* Pills */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pill {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background-color: rgba(245, 158, 11, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Visual Diagram Box */
+    .diagram-card {
+      margin-top: 14px;
+      background-color: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .diagram-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .explain-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background-color: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--sky);
+      font-size: 12px;
+      color: #e0f2fe;
+    }
+
+    /* Result Panels */
+    .result-box {
+      margin-top: 14px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) {
+      .stat-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .stat-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat {
+      background-color: rgba(30, 41, 59, 0.78);
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-lbl { font-size: 11px; color: var(--text-secondary); }
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+    }
+
+    .c-amber { color: var(--accent); }
+    .c-sky { color: var(--sky); }
+    .c-emerald { color: var(--emerald); }
+    .c-rose { color: var(--rose); }
+    .c-purple { color: var(--purple); }
+
+    .hint-text { font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background-color: #334155;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-accent { background-color: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 800; }
+    .btn-danger { background-color: rgba(251, 113, 133, 0.15); border-color: rgba(251, 113, 133, 0.35); color: var(--rose); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Step Chips */
+    .step-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    .step-chip {
+      background-color: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--sky);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: monospace;
+    }
+    .step-chip.final {
+      background-color: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+    }
+
+    /* Fit Badges */
+    .fit-badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .fit-clear { background: rgba(52, 211, 153, 0.2); color: var(--emerald); }
+    .fit-trans { background: rgba(245, 158, 11, 0.2); color: var(--accent); }
+    .fit-inter { background: rgba(251, 113, 133, 0.2); color: var(--rose); }
+
+    /* Saved Notes */
+    .note-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .note-card h4 { font-size: 13px; color: var(--accent); margin-bottom: 2px; }
+    .note-card p { font-size: 12px; font-family: monospace; word-break: break-word; }
+    .note-card small { font-size: 10px; color: var(--text-secondary); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background-color: var(--emerald);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* OPPORTUNITY product footer */
+    .brand-footer {
+      max-width: 960px;
+      margin: 8px auto 0;
+      padding: 16px 14px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+    .brand-footer strong {
+      color: var(--accent);
+      letter-spacing: 1.2px;
+    }
+    .brand-footer .brand-tagline {
+      display: block;
+      margin-top: 4px;
+      color: var(--text-secondary);
+      letter-spacing: 0;
+    }
+
+    /* MechMate v0.2 dashboard redesign */
+    body { padding-bottom: 150px; background:#0a1220; }
+    header { background:rgba(9,15,28,.97); border-bottom:1px solid #1e2b40; }
+    .header-wrap { max-width:760px; padding:15px 20px 12px; }
+    .mm-brandbar { margin:0; }
+    .mm-brandbar .brand-logo { display:none; }
+    .mm-brandbar .brand-info h1 { font-size:26px; letter-spacing:-.6px; }
+    .mm-brandbar .brand-info p { font-size:11px; letter-spacing:.3px; }
+    .mm-brandbar .brand-info p strong { color:#fbbf24; }
+    .mm-head-actions { display:flex; align-items:center; gap:12px; }
+    .icon-action { width:32px;height:36px;border:0;background:transparent;color:#9aa9bd;font-size:26px;line-height:1;cursor:pointer; }
+    .premium-icon { color:#fbbf24;font-size:25px; }
+    .mm-lang { min-width:34px;width:auto;height:30px;padding:0 8px;border-radius:999px;font-size:10px;display:inline-flex;align-items:center;justify-content:center; }
+    #mainCatNav,.sub-cat-bar { display:none!important; }
+    main#mmMain { max-width:760px;padding:18px 20px 24px; }
+    .mm-screen { display:none; }
+    .mm-screen.active { display:block; }
+    .mm-hero { background:#1a2942;border:1px solid #263750;border-radius:22px;padding:24px 22px 22px;margin:2px 0 27px; }
+    .mm-eyebrow { color:#a8b7cc;font-size:12px;letter-spacing:.5px;margin-bottom:12px; }
+    .mm-hero h2 { font-size:29px;line-height:1.28;letter-spacing:-.7px;font-weight:800; }
+    .mm-hero h2 span { color:#fbbf24;display:inline-block;margin-top:5px; }
+    .mm-hero p { color:#c4cfdf;font-size:14px;margin-top:12px; }
+    .mm-section-head { display:flex;align-items:center;justify-content:space-between;margin:0 0 15px; }
+    .mm-section-head h2,.mm-page-title h2 { font-size:21px;font-weight:800; }
+    .text-link { color:#fbbf24;border:0;background:transparent;font-size:12px;font-weight:700; }
+    .mm-category-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:27px; }
+    .mm-category { min-height:145px;text-align:left;border:1px solid #263750;border-radius:19px;background:#202d42;color:#f8fafc;padding:17px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;cursor:pointer; }
+    .mm-cat-icon { color:#fbbf24;font-size:27px;line-height:1.1;margin-bottom:3px; }
+    .mm-category strong { font-size:16px;line-height:1.25; }
+    .mm-category small { color:#9eacbf;font-size:13px;margin-top:2px; }
+    .mm-recent-card { background:#1a2942;border:1px solid #263750;border-radius:17px;padding:0 17px;margin-bottom:20px; }
+    .mm-recent-row { width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 0;background:transparent;color:#dbe4f1;border:0;border-bottom:1px solid #34445c;font-size:16px;text-align:left;cursor:pointer; }
+    .mm-recent-row:last-child { border-bottom:0; }
+    .mm-recent-row b { color:#fbbf24;font-size:13px;font-weight:600; }
+    body.mm-native-ads .mm-ad-note { display:none; }
+    .mm-ad-note { border:1px dashed #34445c;border-radius:10px;color:#64748b;text-align:center;font-size:10px;letter-spacing:1px;padding:11px;margin:18px 0 14px; }
+    .mm-tagline { border-top:1px solid #34445c;padding:15px 0 4px;text-align:center;color:#fbbf24;font-size:11px;letter-spacing:1.3px;font-weight:800; }
+    .mm-tagline span { display:block;color:#8291a6;font-weight:400;letter-spacing:0;margin-top:4px; }
+    .mm-page-title { display:flex;align-items:center;justify-content:space-between;margin:7px 0 20px; }
+    .mm-page-title small { color:#91a0b5;font-size:10px;letter-spacing:1px; }
+    .mm-search-wrap { display:flex;align-items:center;gap:10px;background:#17243a;border:1px solid #2a3b55;border-radius:13px;padding:0 13px;margin-bottom:17px;color:#9aa9bd; }
+    .mm-search-wrap input { border:0!important;background:transparent!important;padding:13px 0!important;box-shadow:none!important; }
+    .mm-tool-list { display:flex;flex-direction:column;gap:8px; }
+    .mm-tool-list button { display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;background:#1b2940;color:#eaf0f8;border:1px solid #293b56;border-radius:13px;padding:13px 15px;cursor:pointer; }
+    .mm-tool-list button b { font-size:14px; }
+    .mm-tool-list button small { color:#91a0b5;font-size:11px; }
+    .mm-tool-list button span { grid-column:2;grid-row:1/3;color:#fbbf24;font-size:19px; }
+    .mm-empty { border:1px solid #293b56;border-radius:18px;background:#17243a;padding:35px 22px;text-align:center;color:#a8b7cc; }
+    .mm-empty span { font-size:35px;color:#fbbf24; }
+    .mm-empty h3 { color:#f8fafc;margin:10px 0 5px; }
+    .mm-empty p { font-size:13px; }
+    .mm-profile-card { display:flex;align-items:center;gap:13px;background:#1b2940;border:1px solid #293b56;border-radius:16px;padding:16px;margin-bottom:14px; }
+    .mm-avatar { width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#fbbf24,#ea580c);color:#101827;display:grid;place-items:center;font-weight:900; }
+    .mm-profile-card small,.mm-settings-list small { display:block;color:#91a0b5;font-size:11px;margin-top:3px; }
+    .mm-settings-list { background:#17243a;border:1px solid #293b56;border-radius:15px;overflow:hidden; }
+    .mm-settings-list button,.mm-settings-list div { width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;padding:15px;border:0;border-bottom:1px solid #293b56;background:transparent;color:#e8eef7;font-size:13px; }
+    .mm-settings-list button { cursor:pointer; }
+    .mm-settings-list button b { color:#fbbf24;font-size:11px; }
+    .mm-saved-intro { color:#a8b7cc;font-size:13px;margin-bottom:15px; }
+    .mm-open-notes { width:100%;padding:15px;border-radius:13px;border:1px solid #34445c;background:#1b2940;color:#fbbf24;font-weight:700; }
+    :root { --mm-ad-height: 58px; }
+    body { padding-bottom:145px; }
+    .mm-ad-slot { position:fixed;z-index:81;left:0;right:0;bottom:0;min-height:58px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:#101b2c;border-top:1px solid #29384e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#8291a6;font-size:10px;letter-spacing:.7px;text-align:center; }
+    .mm-ad-slot small { font-size:9px;color:#64748b;letter-spacing:0; }
+    body.mm-native-ads .mm-ad-slot { display:none; }
+    body.mm-premium .mm-ad-slot { display:none; }
+    .mm-bottom-nav { position:fixed;z-index:80;bottom:var(--mm-ad-height,58px);left:0;right:0;background:rgba(9,17,31,.98);border-top:1px solid #29384e;display:grid;grid-template-columns:repeat(5,1fr);padding:9px 8px max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(12px); }
+    .mm-bottom-nav button { background:transparent;border:0;color:#8795a9;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:4px 0;cursor:pointer; }
+    .mm-bottom-nav button span { font-size:20px;line-height:1.1; }
+    .mm-bottom-nav button.active { color:#fbbf24; }
+    .tool-section { max-width:760px;margin:0 auto 20px; }
+    body.mm-tools-mode .tool-section.active { display:block; }
+    body.mm-tools-mode .mm-screen { display:none!important; }
+    body.mm-tools-mode .mm-bottom-nav button[data-tab="tools"] { color:#fbbf24; }
+    body:not(.mm-tools-mode) .tool-section { display:none!important; }
+    body.mm-tools-mode #subCatBar { display:flex!important; }
+    .mm-modal-backdrop { position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:120;display:none;align-items:center;justify-content:center;padding:20px; }
+    .mm-modal-backdrop.open { display:flex; }
+    .mm-modal { width:min(420px,100%);background:#1a2942;border:1px solid #34445c;border-radius:20px;padding:22px;color:#f8fafc; }
+    .mm-modal h3 { font-size:20px;margin-bottom:8px; }
+    .mm-modal p { color:#a8b7cc;font-size:13px;margin-bottom:15px; }
+    .mm-modal button { background:#fbbf24;color:#111827;border:0;border-radius:10px;padding:10px 16px;font-weight:800; }
+    .mm-plans-modal { max-height:90vh;overflow:auto;width:min(520px,100%); }
+    .mm-plan-head { display:flex;justify-content:space-between;align-items:flex-start;gap:10px; }
+    .mm-plan-head small { color:#fbbf24;font-size:9px;letter-spacing:1px; }
+    .mm-close { background:transparent!important;color:#cbd5e1!important;font-size:25px;padding:0 7px!important; }
+    .mm-plan-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0; }
+    .mm-plan-card { position:relative;background:#111d30;border:1px solid #34445c;border-radius:14px;padding:14px;min-width:0; }
+    .mm-plan-card.featured { border-color:#fbbf24; }
+    .mm-plan-card h4 { font-size:16px; }
+    .mm-plan-price { color:#fbbf24;font-weight:800;font-size:18px;margin:8px 0; }
+    .mm-plan-card ul { padding-left:17px;color:#c1ccda;font-size:11px;min-height:110px; }
+    .mm-plan-card li { margin:6px 0; }
+    .mm-plan-card button { width:100%;font-size:11px;padding:10px 6px; }
+    .mm-plan-free { background:#334155!important;color:#f8fafc!important; }
+    .mm-plan-ribbon { position:absolute;right:8px;top:8px;color:#fbbf24;font-size:8px;font-weight:900;letter-spacing:.7px; }
+    .mm-plan-note { display:block;color:#94a3b8;font-size:10px;line-height:1.5; }
+    .mm-bottom-nav button i { font-style:normal; }
+    @media(max-width:380px) { .mm-plan-grid { grid-template-columns:1fr; } .mm-plan-card ul { min-height:0; } }
+    @media(min-width:700px) { .mm-category { min-height:155px;padding:22px; } .mm-hero { padding:30px; } }
+
+  </style>
+</head>
+<body>
+
+  <!-- STICKY HEADER -->
+  <header>
+    <div class="header-wrap">
+      <div class="brand-bar mm-brandbar">
+        <div class="brand-left">
+          <div class="brand-logo" aria-label="MechMate logo">MM</div>
+          <div class="brand-info"><h1>MechMate</h1><p>by <strong>OPPORTUNITY</strong></p></div>
+        </div>
+        <div class="mm-head-actions">
+          <button type="button" class="icon-action" id="searchBtn" aria-label="Search tools">⌕</button>
+          <button type="button" class="icon-action" id="profileBtn" aria-label="Profile">◎</button>
+          <button type="button" id="langBtn" class="lang-toggle mm-lang" aria-label="Change language"><span id="langLabel">EN</span></button>
+        </div>
+      </div>
+
+      <!-- MAIN CATEGORIES -->
+      <nav class="main-cats" id="mainCatNav">
+        <button type="button" class="main-cat-btn active" data-main="cnc">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span data-i18n="mainCnc">CNC &amp; Machining</span>
+        </button>
+        <button type="button" class="main-cat-btn" data-main="mech">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+          <span data-i18n="mainMech">Gear &amp; Fits</span>
+        </button>
+        <button type="button" class="main-cat-btn" data-main="elec">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          <span data-i18n="mainElec">Electrical</span>
+        </button>
+        <button type="button" class="main-cat-btn" data-main="util">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+          <span data-i18n="mainUtil">Convert &amp; Notes</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- SUB CATEGORIES BAR -->
+  <div class="sub-cat-bar" id="subCatBar"></div>
+
+  <main id="mmMain">
+    <section id="homeScreen" class="mm-screen active">
+      <div class="mm-hero">
+        <div class="mm-eyebrow" data-mm-i18n="eyebrow">ENGINEERING WORKSPACE</div>
+        <h2><span data-mm-i18n="hero1">Work Smarter.</span><br><span data-mm-i18n="hero2">Build Better.</span></h2>
+        <p data-mm-i18n="heroDesc">Your tools. Your knowledge. One workspace.</p>
+      </div>
+      <div class="mm-section-head"><h2 data-mm-i18n="quick">Quick Access</h2><button class="text-link" data-go="tools" data-mm-i18n="viewAll">View all →</button></div>
+      <div class="mm-category-grid">
+        <button class="mm-category" data-category="cnc"><span class="mm-cat-icon">⚙</span><strong data-mm-i18n="cnc">CNC &amp; Machining</strong><small data-mm-i18n="explore">Explore tools →</small></button>
+        <button class="mm-category" data-category="mech"><span class="mm-cat-icon">⚙</span><strong data-mm-i18n="mechanical">Mechanical</strong><small data-mm-i18n="explore">Explore tools →</small></button>
+        <button class="mm-category" data-category="elec"><span class="mm-cat-icon">ϟ</span><strong data-mm-i18n="electrical">Electrical</strong><small data-mm-i18n="explore">Explore tools →</small></button>
+        <button class="mm-category" data-category="util"><span class="mm-cat-icon">▣</span><strong data-mm-i18n="workshop">Workshop</strong><small data-mm-i18n="explore">Explore tools →</small></button>
+      </div>
+      <div class="mm-section-head"><h2 data-mm-i18n="recent">Recently Used</h2><button class="text-link" data-go="history" data-mm-i18n="seeHistory">See history →</button></div>
+      <div class="mm-recent-card">
+        <button class="mm-recent-row" data-open-tool="sec-cnc-vc"><span data-mm-i18n="speeds">Speeds &amp; Feeds</span><b data-mm-i18n="open">Open →</b></button>
+        <button class="mm-recent-row" data-open-tool="sec-mech-gear"><span data-mm-i18n="gear">Gear Calculator</span><b data-mm-i18n="open">Open →</b></button>
+      </div>
+      <div class="mm-tagline">OPPORTUNITY · MECHMATE <span>Calculate. Understand. Build.</span></div>
+    </section>
+
+    <section id="toolsScreen" class="mm-screen">
+      <div class="mm-page-title"><div><small data-mm-i18n="toolsEyebrow">ENGINEERING LIBRARY</small><h2 data-mm-i18n="allTools">All Tools</h2></div></div>
+      <div class="mm-search-wrap"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search calculators and tools..." data-mm-i18n-placeholder="search" /></div>
+      <div class="mm-tool-list" id="mmToolList">
+        <button data-open-tool="sec-cnc-vc"><b>Speeds &amp; Feeds</b><small>CNC &amp; Machining</small><span>→</span></button>
+        <button data-open-tool="sec-cnc-tapdie"><b>Tap &amp; Die Calculator</b><small>CNC &amp; Machining</small><span>→</span></button>
+        <button data-open-tool="sec-cnc-pilot"><b>Pilot Drill Calculator</b><small>CNC &amp; Machining</small><span>→</span></button>
+        <button data-open-tool="sec-mech-gear"><b>Gear Calculator</b><small>Mechanical</small><span>→</span></button>
+        <button data-open-tool="sec-mech-iso"><b>ISO 286 Tolerance</b><small>Mechanical</small><span>→</span></button>
+        <button data-open-tool="sec-elec-ohm"><b>Ohm’s Law</b><small>Electrical</small><span>→</span></button>
+        <button data-open-tool="sec-elec-wa"><b>Power &amp; Current</b><small>Electrical</small><span>→</span></button>
+        <button data-open-tool="sec-elec-kwh"><b>Energy &amp; Motor RPM</b><small>Electrical</small><span>→</span></button>
+        <button data-open-tool="sec-util-conv"><b>Unit Converter</b><small>Workshop</small><span>→</span></button>
+        <button data-open-tool="sec-util-notes"><b>Saved Notes</b><small>Workshop</small><span>→</span></button>
+      </div>
+    </section>
+
+    <section id="historyScreen" class="mm-screen">
+      <div class="mm-page-title"><div><small data-mm-i18n="historyEyebrow">YOUR WORKSPACE</small><h2 data-mm-i18n="history">History</h2></div></div>
+      <div class="mm-empty"><span>◷</span><h3 data-mm-i18n="historyTitle">Calculation history</h3><p data-mm-i18n="historyDesc">Recently opened tools will appear here. Your local activity stays on this device.</p></div>
+    </section>
+
+    <section id="profileScreen" class="mm-screen">
+      <div class="mm-page-title"><div><small>OPPORTUNITY ACCOUNT</small><h2 data-mm-i18n="profile">Profile &amp; Settings</h2></div></div>
+      <div class="mm-profile-card"><div class="mm-avatar">MM</div><div><b data-mm-i18n="user">MechMate User</b><small data-mm-i18n="freePlan">Free Plan · Local workspace</small></div></div>
+      <div class="mm-settings-list">
+        <button id="profileLangBtn"><span data-mm-i18n="language">Language</span><b>English / မြန်မာ　→</b></button>
+        <div><span data-mm-i18n="storage">Data storage</span><small data-mm-i18n="storageDesc">Saved notes are stored on this device</small></div>
+        <div><span data-mm-i18n="version">Version</span><small>MechMate v0.4 · by OPPORTUNITY</small></div>
+      </div>
+    </section>
+
+    <section id="savedScreen" class="mm-screen">
+      <div class="mm-page-title"><div><small data-mm-i18n="savedEyebrow">YOUR WORKSPACE</small><h2 data-mm-i18n="saved">Saved</h2></div></div>
+      <p class="mm-saved-intro" data-mm-i18n="savedDesc">Your saved calculations and notes are available below.</p>
+      <button class="mm-open-notes" data-open-tool="sec-util-notes" data-mm-i18n="openNotes">Open Saved Notes →</button>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN 1: CNC & MACHINING                                             -->
+    <!-- =================================================================== -->
+
+    <!-- 1A: Material Vc & Speeds/Feeds -->
+    <section id="sec-cnc-vc" class="tool-section active">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">Vc</div>
+            <span data-i18n="vcTitle">CNC Material List &amp; Speeds/Feeds</span>
+          </div>
+        </div>
+        <p class="hint-text" data-i18n="vcHint">Select material &amp; cutter type to auto-fill recommended Vc and Chip Load.</p>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label data-i18n="matLabel">Workpiece Material</label>
+            <select id="cncMatSelect">
+              <option value="mild">Mild Steel / SS400 (Low Carbon)</option>
+              <option value="s45c">Carbon Steel S45C / 1045</option>
+              <option value="sus304">Stainless Steel SUS304</option>
+              <option value="alu">Aluminum 6061 / 7075</option>
+              <option value="brass">Brass / Copper / Bronze</option>
+              <option value="cast">Cast Iron FC25 / FCD450</option>
+              <option value="ti">Titanium Ti-6Al-4V</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="toolMatLabel">Cutter Material</label>
+            <select id="cncToolMat">
+              <option value="carbide">Solid Carbide / Coated Insert</option>
+              <option value="hss">HSS (High Speed Steel)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label data-i18n="vcInput">Cutting Speed Vc (m/min)</label>
+            <input type="number" id="cncVc" value="140" step="any" />
+          </div>
+          <div class="field">
+            <label data-i18n="diaInput">Tool Diameter D (mm)</label>
+            <input type="number" id="cncD" value="10" step="any" />
+          </div>
+          <div class="field">
+            <label data-i18n="fluteInput">Flutes (Z)</label>
+            <input type="number" id="cncZ" value="4" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label data-i18n="fzInput">Feed/Tooth fz (mm)</label>
+            <input type="number" id="cncFz" value="0.06" step="0.005" />
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="stat-grid cols-3">
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="spindleRpm">Spindle Speed (RPM)</div>
+              <div class="stat-val c-amber" id="outCncRpm">4456 RPM</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="tableFeed">Table Feed Rate</div>
+              <div class="stat-val c-sky" id="outCncFeed">1070 mm/min</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="revFeed">Feed / Rev (fn)</div>
+              <div class="stat-val c-emerald" id="outCncFn">0.240 mm/rev</div>
+            </div>
+          </div>
+
+          <!-- Animated CNC Milling SVG -->
+          <div class="diagram-card">
+            <div class="diagram-title">
+              <span data-i18n="cncAnimTitle">Live Milling Cutter Animation</span>
+              <span id="cncAnimBadge" class="c-sky">4456 RPM</span>
+            </div>
+            <svg viewBox="0 0 320 115" width="100%" height="115">
+              <!-- Workpiece Block -->
+              <rect x="20" y="68" width="280" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+              <rect x="20" y="68" width="150" height="14" fill="#090e1a" />
+              <text x="235" y="90" fill="#94a3b8" font-size="10" font-weight="bold">Workpiece</text>
+              <!-- Endmill Holder & Body -->
+              <rect x="148" y="6" width="44" height="22" rx="3" fill="#475569" />
+              <rect x="155" y="28" width="30" height="54" rx="2" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1" />
+              <!-- Animated Flutes -->
+              <g id="cncFluteGroup" class="flow-line">
+                <line x1="155" y1="36" x2="185" y2="50" stroke="#0f172a" stroke-width="3" />
+                <line x1="155" y1="52" x2="185" y2="66" stroke="#0f172a" stroke-width="3" />
+                <line x1="155" y1="68" x2="185" y2="80" stroke="#0f172a" stroke-width="3" />
+              </g>
+              <!-- Diameter Dimension -->
+              <line x1="155" y1="90" x2="185" y2="90" stroke="#f59e0b" stroke-width="1.5" />
+              <text x="170" y="102" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle" id="svgToolDLabel">D = 10mm</text>
+              <!-- Feed Direction Arrow -->
+              <line x1="205" y1="45" x2="265" y2="45" stroke="#38bdf8" stroke-width="2.2" />
+              <polygon points="265,41 273,45 265,49" fill="#38bdf8" />
+              <text x="238" y="38" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">Feed (Vf)</text>
+              <!-- Flying Metal Chips -->
+              <circle cx="188" cy="72" r="2.5" fill="#fbbf24" class="chip-particle" />
+              <circle cx="192" cy="76" r="2" fill="#38bdf8" class="chip-particle" style="animation-delay:0.3s" />
+            </svg>
+            <div class="explain-box" data-i18n="cncBeginnerTip">
+              <strong>Vc (Cutting Speed):</strong> How fast the cutter edge slices through metal. Harder metals (like Stainless) need slower Vc; softer metals (Aluminum) run much faster.
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" id="copyVcBtn" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-accent" id="saveVcBtn" data-i18n="save">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1B: Tap & Die Core Diameter Calculator -->
+    <section id="sec-cnc-tapdie" class="tool-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">M</div>
+            <span data-i18n="tdTitle">Tap &amp; Die Calculator (Core &amp; Shaft Ø)</span>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label data-i18n="tdPreset">Metric Preset</label>
+            <select id="tdPresetSelect">
+              <option value="custom">-- Custom M Size --</option>
+              <option value="3,0.5">M3 × 0.5 (Coarse)</option>
+              <option value="4,0.7">M4 × 0.7 (Coarse)</option>
+              <option value="5,0.8">M5 × 0.8 (Coarse)</option>
+              <option value="6,1.0">M6 × 1.0 (Coarse)</option>
+              <option value="8,1.25">M8 × 1.25 (Coarse)</option>
+              <option value="8,1.0">M8 × 1.0 (Fine)</option>
+              <option value="10,1.5" selected>M10 × 1.5 (Coarse)</option>
+              <option value="10,1.25">M10 × 1.25 (Fine)</option>
+              <option value="12,1.75">M12 × 1.75 (Coarse)</option>
+              <option value="12,1.5">M12 × 1.5 (Fine)</option>
+              <option value="14,2.0">M14 × 2.0 (Coarse)</option>
+              <option value="16,2.0">M16 × 2.0 (Coarse)</option>
+              <option value="16,1.5">M16 × 1.5 (Fine)</option>
+              <option value="20,2.5">M20 × 2.5 (Coarse)</option>
+              <option value="24,3.0">M24 × 3.0 (Coarse)</option>
+              <option value="30,3.5">M30 × 3.5 (Coarse)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="tdMajor">Nominal Size M (mm)</label>
+            <input type="number" id="tdDia" value="10" step="0.1" />
+          </div>
+          <div class="field">
+            <label data-i18n="tdPitch">Thread Pitch P (mm)</label>
+            <input type="number" id="tdPitch" value="1.5" step="0.05" />
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="stat-grid cols-4">
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="tapCoreDrill">Tap Core Drill Ø</div>
+              <div class="stat-val c-amber" id="outTapDrill">8.50 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="dieShaftDia">Die Shaft Blank Ø</div>
+              <div class="stat-val c-sky" id="outDieShaft">9.85 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="threadDepth">Thread Depth</div>
+              <div class="stat-val c-emerald" id="outThreadDepth">0.92 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="clearHole">Clearance Hole Ø</div>
+              <div class="stat-val c-purple" id="outClearHole">11.00 mm</div>
+            </div>
+          </div>
+
+          <!-- Tap & Die Visual Diagram -->
+          <div class="diagram-card">
+            <div class="diagram-title">
+              <span data-i18n="tdDiagTitle">Tap Hole vs. Die Shaft Cross-Section</span>
+              <span class="c-amber" id="svgTdSpecLabel">M10 × 1.5</span>
+            </div>
+            <svg viewBox="0 0 320 120" width="100%" height="120">
+              <!-- Left: Internal Tap Hole -->
+              <text x="80" y="14" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">1. Internal Tap Hole</text>
+              <rect x="20" y="22" width="120" height="74" rx="4" fill="#1e293b" stroke="#475569" />
+              <!-- Hole Cutout -->
+              <rect x="52" y="22" width="56" height="74" fill="#090e1a" />
+              <!-- Thread Zigzag Left & Right -->
+              <polyline points="52,26 46,32 52,38 46,44 52,50 46,56 52,62 46,68 52,74 46,80 52,86" fill="none" stroke="#38bdf8" stroke-width="1.8" />
+              <polyline points="108,26 114,32 108,38 114,44 108,50 114,56 108,62 114,68 108,74 114,80 108,86" fill="none" stroke="#38bdf8" stroke-width="1.8" />
+              <!-- Core Drill Arrow -->
+              <line x1="52" y1="56" x2="108" y2="56" stroke="#f59e0b" stroke-width="1.8" />
+              <text x="80" y="52" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle" id="svgCoreLabel">Core: 8.50</text>
+              <!-- Pitch Indicator -->
+              <line x1="36" y1="32" x2="36" y2="44" stroke="#34d399" stroke-width="2" />
+              <text x="32" y="41" fill="#34d399" font-size="9" font-weight="bold" text-anchor="end">P</text>
+
+              <!-- Right: External Die Shaft -->
+              <text x="240" y="14" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">2. External Die Shaft</text>
+              <rect x="208" y="28" width="64" height="66" fill="#334155" stroke="#94a3b8" />
+              <polyline points="208,32 202,38 208,44 202,50 208,56 202,62 208,68 202,74 208,80" fill="none" stroke="#f59e0b" stroke-width="1.8" />
+              <polyline points="272,32 278,38 272,44 278,50 272,56 278,62 272,68 278,74 272,80" fill="none" stroke="#f59e0b" stroke-width="1.8" />
+              <line x1="202" y1="104" x2="278" y2="104" stroke="#38bdf8" stroke-width="1.8" />
+              <text x="240" y="115" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle" id="svgDieLabel">Shaft Ø: 9.85</text>
+            </svg>
+            <div class="explain-box" data-i18n="tdBeginnerTip">
+              <strong>Core Drill (D - P):</strong> Before tapping an M10×1.5 hole, drill an 8.5mm pilot hole so the tap teeth have material to cut into without breaking.
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" id="copyTdBtn" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-accent" id="saveTdBtn" data-i18n="save">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1C: Pilot Drill & Step Drilling Calculator -->
+    <section id="sec-cnc-pilot" class="tool-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">Ø</div>
+            <span data-i18n="pilotTitle">Large Drill &amp; Pilot Drill Calculator</span>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label data-i18n="targetDrill">Target Drill Diameter (mm)</label>
+            <input type="number" id="pilotTarget" value="24" min="3" max="150" step="0.5" />
+          </div>
+          <div class="field">
+            <label data-i18n="pointAngle">Drill Point Angle</label>
+            <select id="pilotAngle">
+              <option value="118" selected>118° (Standard HSS)</option>
+              <option value="135">135° (Split Point / Cobalt)</option>
+              <option value="140">140° (Carbide)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="workMatHard">Material Hardness</label>
+            <select id="pilotMat">
+              <option value="soft">Aluminum / Brass / Mild Steel</option>
+              <option value="hard" selected>Carbon Steel / Alloy / Stainless</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="stat-grid cols-3">
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="chiselWidth">Chisel Edge / Web</div>
+              <div class="stat-val c-rose" id="outWebWidth">3.36 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="recPilot">Recommended Pilot Drill</div>
+              <div class="stat-val c-amber" id="outRecPilot">Ø 5.0 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="pointDepth">Drill Tip Cone Height</div>
+              <div class="stat-val c-sky" id="outTipHeight">7.21 mm</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div style="font-size:11px; font-weight:700; color:var(--text-secondary);" data-i18n="stepSeqLabel">
+              Step-Drilling Sequence:
+            </div>
+            <div class="step-flow" id="pilotStepFlow"></div>
+          </div>
+
+          <!-- Pilot Drill Chisel Edge Visual Diagram -->
+          <div class="diagram-card">
+            <div class="diagram-title">
+              <span data-i18n="pilotDiagTitle">Why Pilot Drilling Is Needed (Chisel Edge Zone)</span>
+            </div>
+            <svg viewBox="0 0 320 112" width="100%" height="112">
+              <!-- Main Large Drill Silhouette -->
+              <polygon points="90,10 230,10 230,55 160,92 90,55" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+              <!-- Red Chisel Edge / Web Dead Zone -->
+              <rect x="148" y="10" width="24" height="82" fill="rgba(251, 113, 133, 0.25)" stroke="#fb7185" stroke-dasharray="3,2" />
+              <line x1="148" y1="88" x2="172" y2="88" stroke="#fb7185" stroke-width="3" />
+              <!-- Pilot Drill Hole Overlay -->
+              <rect x="142" y="48" width="36" height="54" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="1.8" />
+              <text x="160" y="72" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle" id="svgPilotTag">Pilot Ø5.0</text>
+              <!-- Annotations -->
+              <text x="20" y="38" fill="#fb7185" font-size="9" font-weight="bold">Chisel Edge (Web)</text>
+              <line x1="115" y1="35" x2="148" y2="35" stroke="#fb7185" stroke-width="1.2" />
+              <text x="242" y="38" fill="#38bdf8" font-size="9" font-weight="bold" id="svgMainTag">Main Ø24</text>
+              <line x1="230" y1="35" x2="240" y2="35" stroke="#38bdf8" stroke-width="1.2" />
+            </svg>
+            <div class="explain-box" data-i18n="pilotBeginnerTip">
+              <strong>Chisel Edge (Web):</strong> The flat center tip of a large drill does not cut—it pushes metal. Drilling a <strong>Pilot Hole</strong> slightly wider than the web removes this resistance.
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" id="copyPilotBtn" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-accent" id="savePilotBtn" data-i18n="save">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN 2: GEAR & FITS                                                 -->
+    <!-- =================================================================== -->
+
+    <!-- 2A: Gear Cutting Calculator + Interactive Anatomy Diagram -->
+    <section id="sec-mech-gear" class="tool-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">⚙</div>
+            <span data-i18n="gearTitle">Gear Cutting Calculator (Spur &amp; Helical)</span>
+          </div>
+        </div>
+
+        <div class="pill-group" id="gearTypePills">
+          <button type="button" class="pill active" data-gtype="spur" data-i18n="spurGear">Spur Gear (Straight)</button>
+          <button type="button" class="pill" data-gtype="helical" data-i18n="helicalGear">Helical Gear</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label data-i18n="gearMod">Normal Module (m)</label>
+            <input type="number" id="gearMod" value="2.0" step="0.25" />
+          </div>
+          <div class="field">
+            <label data-i18n="gearTeeth">Teeth Count (Z1)</label>
+            <input type="number" id="gearZ1" value="24" min="6" step="1" />
+          </div>
+          <div class="field" id="gearHelixField" style="display:none;">
+            <label data-i18n="helixAngle">Helix Angle β (°)</label>
+            <input type="number" id="gearBeta" value="15" min="0" max="45" step="0.5" />
+          </div>
+          <div class="field">
+            <label data-i18n="matingTeeth">Mating Teeth (Z2)</label>
+            <input type="number" id="gearZ2" value="48" min="6" step="1" />
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="stat-grid cols-4">
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="gearOd">Outside Dia (OD)</div>
+              <div class="stat-val c-amber" id="outGearOd">52.00 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="gearPcd">Pitch Circle (PCD)</div>
+              <div class="stat-val c-sky" id="outGearPcd">48.00 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="gearDepth">Tooth Depth (h)</div>
+              <div class="stat-val c-emerald" id="outGearDepth">4.50 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="gearRoot">Root Dia (df)</div>
+              <div class="stat-val c-rose" id="outGearRoot">43.00 mm</div>
+            </div>
+          </div>
+
+          <div class="stat-grid cols-3" style="margin-top:8px;">
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="gearCutter">Involute Cutter #</div>
+              <div class="stat-val c-purple" id="outGearCutter">#4 (21–25T)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="gearCenter">Center Distance</div>
+              <div class="stat-val" id="outGearCenter">72.00 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-lbl" data-i18n="gearClear">Clearance (c)</div>
+              <div class="stat-val c-emerald" id="outGearClear">0.50 mm</div>
+            </div>
+          </div>
+
+          <!-- Interactive Beginner Gear Anatomy & Meshing Diagram -->
+          <div class="diagram-card">
+            <div class="diagram-title">
+              <span data-i18n="gearDiagHeader">Interactive Gear Anatomy (Tap Terms Below)</span>
+              <span class="c-amber">m = <span id="svgGearModVal">2.0</span></span>
+            </div>
+
+            <!-- Interactive Part Selector Pills -->
+            <div class="pill-group" id="gearAnatomyPills" style="margin-bottom:8px;">
+              <button type="button" class="pill active" data-gpart="all" data-i18n="gpAll">All Parts</button>
+              <button type="button" class="pill" data-gpart="pcd" data-i18n="gpPcd">Pitch Dia (PCD)</button>
+              <button type="button" class="pill" data-gpart="module" data-i18n="gpMod">Module (m)</button>
+              <button type="button" class="pill" data-gpart="addDed" data-i18n="gpAddDed">Addendum / Dedendum</button>
+              <button type="button" class="pill" data-gpart="clearance" data-i18n="gpClear">Clearance (c)</button>
+            </div>
+
+            <svg viewBox="0 0 340 165" width="100%" height="165">
+              <!-- Mating Upper Gear Tooth (showing meshing & clearance!) -->
+              <path d="M 125 6 L 142 6 L 148 54 L 172 54 L 178 6 L 195 6" fill="rgba(148, 163, 184, 0.14)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2" />
+              <text x="160" y="20" fill="#94a3b8" font-size="9" text-anchor="middle">Mating Gear Tip</text>
+
+              <!-- Lower Gear Tooth Profile (Left Tooth, Valley, Right Tooth) -->
+              <path d="M 20 132 L 55 132 L 66 56 L 106 56 L 117 132 L 195 132 L 206 56 L 246 56 L 257 132 L 315 132"
+                    fill="rgba(30, 41, 59, 0.95)" stroke="#cbd5e1" stroke-width="2" />
+
+              <!-- 1. Outside Circle Line (OD) -->
+              <line id="gLineOd" x1="25" y1="56" x2="310" y2="56" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5,3" />
+              <text x="308" y="51" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="end">Outside Dia (OD)</text>
+
+              <!-- 2. Pitch Circle Line (PCD) -->
+              <line id="gLinePcd" x1="25" y1="90" x2="310" y2="90" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="6,3" />
+              <text x="308" y="85" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="end">Pitch Circle (PCD)</text>
+
+              <!-- 3. Root Circle Line (df) -->
+              <line id="gLineRoot" x1="25" y1="132" x2="310" y2="132" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="5,3" />
+              <text x="308" y="144" fill="#fb7185" font-size="9" font-weight="bold" text-anchor="end">Root Dia (df)</text>
+
+              <!-- 4. Addendum (a = 1m) & Dedendum (d = 1.25m) Brackets -->
+              <g id="gGroupAddDed">
+                <!-- Addendum -->
+                <line x1="44" y1="56" x2="44" y2="90" stroke="#34d399" stroke-width="2.2" />
+                <text x="40" y="76" fill="#34d399" font-size="9" font-weight="bold" text-anchor="end">Addendum (a)</text>
+                <!-- Dedendum -->
+                <line x1="44" y1="90" x2="44" y2="132" stroke="#c084fc" stroke-width="2.2" />
+                <text x="40" y="114" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="end">Dedendum (d)</text>
+              </g>
+
+              <!-- 5. Circular Pitch / Module Span -->
+              <g id="gGroupModule">
+                <line x1="86" y1="90" x2="226" y2="90" stroke="#f59e0b" stroke-width="2.5" />
+                <circle cx="86" cy="90" r="3.5" fill="#f59e0b" />
+                <circle cx="226" cy="90" r="3.5" fill="#f59e0b" />
+                <text x="156" y="103" fill="#fbbf24" font-size="9.5" font-weight="bold" text-anchor="middle">Circular Pitch (p = π × m)</text>
+              </g>
+
+              <!-- 6. Clearance Gap (c = 0.25m) between Mating Tip (y=54) and Root (y=132) -->
+              <g id="gGroupClearance">
+                <rect x="148" y="121" width="24" height="11" fill="rgba(52, 211, 153, 0.35)" stroke="#34d399" stroke-width="1.5" />
+                <line x1="148" y1="121" x2="172" y2="121" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2,2" />
+                <text x="160" y="116" fill="#34d399" font-size="9" font-weight="bold" text-anchor="middle">Clearance (c)</text>
+              </g>
+            </svg>
+
+            <div class="explain-box" id="gearExplainText"></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" id="copyGearBtn" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-accent" id="saveGearBtn" data-i18n="save">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B: ISO 286 Tolerance System -->
+    <section id="sec-mech-iso" class="tool-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">ISO</div>
+            <span data-i18n="isoTitle">ISO 286 Tolerance (Limits &amp; Fits)</span>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label data-i18n="nomDia">Nominal Diameter (mm)</label>
+            <input type="number" id="isoDia" value="25" min="1" max="250" step="any" />
+          </div>
+          <div class="field">
+            <label data-i18n="holeTol">Hole Basis</label>
+            <select id="isoHole">
+              <option value="H6">H6</option>
+              <option value="H7" selected>H7</option>
+              <option value="H8">H8</option>
+              <option value="H9">H9</option>
+              <option value="H11">H11</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="shaftTol">Shaft Basis</label>
+            <select id="isoShaft">
+              <option value="f7">f7 (Running)</option>
+              <option value="g6" selected>g6 (Sliding/Locational)</option>
+              <option value="h6">h6 (Snug Slide)</option>
+              <option value="js6">js6 (Transition)</option>
+              <option value="k6">k6 (Keyed Transition)</option>
+              <option value="m6">m6 (Light Press)</option>
+              <option value="p6">p6 (Press Fit)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong id="isoHeadLabel" style="font-family:monospace; font-size:14px;">Ø25 H7/g6</strong>
+            <span id="isoFitBadge" class="fit-badge fit-clear">Clearance Fit</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="stat" style="text-align:left;">
+              <div class="stat-lbl c-sky" style="font-weight:700;">HOLE</div>
+              <div id="isoHoleOut" style="font-size:12px; font-family:monospace; margin-top:3px;"></div>
+            </div>
+            <div class="stat" style="text-align:left;">
+              <div class="stat-lbl c-amber" style="font-weight:700;">SHAFT</div>
+              <div id="isoShaftOut" style="font-size:12px; font-family:monospace; margin-top:3px;"></div>
+            </div>
+          </div>
+
+          <!-- Visual Tolerance Bar -->
+          <div class="diagram-card">
+            <div class="diagram-title">
+              <span data-i18n="isoDiagTitle">Visual Tolerance Zone Comparison</span>
+            </div>
+            <svg viewBox="0 0 320 74" width="100%" height="74">
+              <line x1="160" y1="4" x2="160" y2="62" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.5" />
+              <text x="160" y="72" fill="#94a3b8" font-size="9" text-anchor="middle">0 µm (Nominal)</text>
+              <rect id="svgIsoHole" x="160" y="12" width="30" height="16" rx="3" fill="#38bdf8" />
+              <text x="8" y="24" fill="#38bdf8" font-size="10" font-weight="bold">Hole</text>
+              <rect id="svgIsoShaft" x="135" y="36" width="20" height="16" rx="3" fill="#f59e0b" />
+              <text x="8" y="48" fill="#f59e0b" font-size="10" font-weight="bold">Shaft</text>
+            </svg>
+            <div class="explain-box" id="isoBeginnerTip"></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" id="copyIsoBtn" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-accent" id="saveIsoBtn" data-i18n="save">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN 3: ELECTRICAL                                                  -->
+    <!-- =================================================================== -->
+
+    <!-- 3A: Ohm's Law -->
+    <section id="sec-elec-ohm" class="tool-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">Ω</div>
+            <span data-i18n="ohmTitle">Ohm's Law &amp; Power Solver</span>
+          </div>
+          <button type="button" id="ohmResetBtn" class="btn btn-danger" data-i18n="clear">Clear</button>
+        </div>
+        <p class="hint-text" data-i18n="ohmHint">Enter ANY 2 values to auto-calculate the remaining 2.</p>
+
+        <div class="grid-4">
+          <div class="field"><label>Voltage (V)</label><input type="number" id="ohmV" value="220" step="any" /></div>
+          <div class="field"><label>Current (A)</label><input type="number" id="ohmI" value="5" step="any" /></div>
+          <div class="field"><label>Resistance (Ω)</label><input type="number" id="ohmR" placeholder="44" step="any" /></div>
+          <div class="field"><label>Power (W)</label><input type="number" id="ohmP" placeholder="1100" step="any" /></div>
+        </div>
+
+        <div class="result-box">
+          <div class="stat-grid cols-4">
+            <div class="stat"><div class="stat-lbl">Voltage</div><div class="stat-val c-amber" id="resOhmV">220.00 V</div></div>
+            <div class="stat"><div class="stat-lbl">Current</div><div class="stat-val c-sky" id="resOhmI">5.000 A</div></div>
+            <div class="stat"><div class="stat-lbl">Resistance</div><div class="stat-val c-emerald" id="resOhmR">44.00 Ω</div></div>
+            <div class="stat"><div class="stat-lbl">Power</div><div class="stat-val c-purple" id="resOhmP">1100.00 W</div></div>
+          </div>
+
+          <!-- Animated Circuit Diagram -->
+          <div class="diagram-card">
+            <div class="diagram-title"><span data-i18n="ohmDiagTitle">Live Current Flow Circuit</span></div>
+            <svg viewBox="0 0 320 96" width="100%" height="96">
+              <rect x="55" y="18" width="210" height="60" rx="8" fill="none" stroke="#38bdf8" stroke-width="2" class="flow-line" />
+              <!-- Battery / Source -->
+              <rect x="35" y="34" width="40" height="28" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+              <text x="55" y="52" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle" id="svgCircuitV">220V</text>
+              <!-- Resistor Load -->
+              <rect x="245" y="34" width="40" height="28" rx="5" fill="#1e293b" stroke="#34d399" stroke-width="2" />
+              <text x="265" y="52" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle" id="svgCircuitR">44Ω</text>
+              <!-- Current Label -->
+              <text x="160" y="13" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle" id="svgCircuitI">Current Flow (I) = 5.00 A →</text>
+            </svg>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" id="copyOhmBtn" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-accent" id="saveOhmBtn" data-i18n="save">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3B: Watts <-> Amps -->
+    <section id="sec-elec-wa" class="tool-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">W/A</div>
+            <span data-i18n="waTitle">Watts (W) ↔ Amps (A) / kW / HP</span>
+          </div>
+        </div>
+
+        <div class="pill-group" id="waSysPills">
+          <button type="button" class="pill active" data-sys="dc">DC</button>
+          <button type="button" class="pill" data-sys="ac1">AC 1-Phase (1Φ)</button>
+          <button type="button" class="pill" data-sys="ac3">AC 3-Phase (3Φ)</button>
+        </div>
+
+        <div class="pill-group" id="waModePills">
+          <button type="button" class="pill active" data-mode="p2i">Power (W/kW/HP) → Amps (A)</button>
+          <button type="button" class="pill" data-mode="i2p">Amps (A) → Power (W/kW/HP)</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label id="waValLabel">Power Input</label>
+            <div class="input-pair">
+              <input type="number" id="waVal" value="2.2" step="any" />
+              <select id="waUnit">
+                <option value="kw">kW</option>
+                <option value="w">W</option>
+                <option value="hp">HP</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Voltage (V)</label>
+            <input type="number" id="waVolts" value="24" step="any" />
+          </div>
+          <div class="field" id="waPfBox" style="display:none;">
+            <label>Power Factor (PF)</label>
+            <input type="number" id="waPf" value="0.85" min="0.1" max="1" step="0.01" />
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="stat-grid cols-4">
+            <div class="stat"><div class="stat-lbl">Current (Amps)</div><div class="stat-val c-amber" id="resWaA">91.67 A</div></div>
+            <div class="stat"><div class="stat-lbl">Kilowatts</div><div class="stat-val c-sky" id="resWaKw">2.20 kW</div></div>
+            <div class="stat"><div class="stat-lbl">Horsepower</div><div class="stat-val c-emerald" id="resWaHp">2.95 HP</div></div>
+            <div class="stat"><div class="stat-lbl">Apparent Power</div><div class="stat-val c-purple" id="resWaKva">2.20 kVA</div></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="copyWaBtn" data-i18n="copy">Copy</button>
+            <button type="button" class="btn btn-accent" id="saveWaBtn" data-i18n="save">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3C: kWh & Hz/RPM -->
+    <section id="sec-elec-kwh" class="tool-section">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">kWh</div>
+            <span data-i18n="kwhTitle">kWh &amp; Electricity Cost Estimator</span>
+          </div>
+        </div>
+        <div class="grid-4">
+          <div class="field"><label>Power (Watts)</label><input type="number" id="kwhW" value="1500" /></div>
+          <div class="field"><label>Hours / Day</label><input type="number" id="kwhH" value="8" /></div>
+          <div class="field"><label>Days / Month</label><input type="number" id="kwhD" value="30" /></div>
+          <div class="field"><label>Unit Rate (MMK)</label><input type="number" id="kwhR" value="150" /></div>
+        </div>
+        <div class="result-box">
+          <div class="stat-grid cols-3">
+            <div class="stat"><div class="stat-lbl">Daily kWh</div><div class="stat-val c-sky" id="resKwhDay">12.00 kWh</div></div>
+            <div class="stat"><div class="stat-lbl">Monthly kWh</div><div class="stat-val c-amber" id="resKwhMon">360.00 kWh</div></div>
+            <div class="stat"><div class="stat-lbl">Monthly Bill</div><div class="stat-val c-emerald" id="resKwhBill">54,000 MMK</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">Hz</div>
+            <span data-i18n="freqTitle">Frequency (Hz) &amp; Motor RPM</span>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>Frequency (Hz)</label><input type="number" id="hzVal" value="50" /></div>
+          <div class="field">
+            <label>Motor Poles</label>
+            <select id="hzPoles">
+              <option value="2">2 Poles</option>
+              <option value="4" selected>4 Poles</option>
+              <option value="6">6 Poles</option>
+              <option value="8">8 Poles</option>
+            </select>
+          </div>
+          <div class="field"><label>Slip (%)</label><input type="number" id="hzSlip" value="3" step="0.1" /></div>
+        </div>
+        <div class="result-box">
+          <div class="stat-grid cols-3">
+            <div class="stat"><div class="stat-lbl">Period (T)</div><div class="stat-val c-sky" id="resHzMs">20.00 ms</div></div>
+            <div class="stat"><div class="stat-lbl">Sync Speed</div><div class="stat-val c-amber" id="resHzSync">1500 RPM</div></div>
+            <div class="stat"><div class="stat-lbl">Actual Speed</div><div class="stat-val c-emerald" id="resHzAct">1455 RPM</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN 4: CONVERTERS & NOTES                                          -->
+    <!-- =================================================================== -->
+
+    <section id="sec-util-conv" class="tool-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">⇄</div>
+            <span data-i18n="convTitle">All-in-One Unit Converter</span>
+          </div>
+        </div>
+
+        <div class="pill-group" id="convTabs">
+          <button type="button" class="pill active" data-conv="length">Length</button>
+          <button type="button" class="pill" data-conv="pressure">Pressure</button>
+          <button type="button" class="pill" data-conv="torque">Torque</button>
+          <button type="button" class="pill" data-conv="temp">Temperature</button>
+          <button type="button" class="pill" data-conv="mass">Mass</button>
+        </div>
+
+        <div id="convFieldsGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <section id="sec-util-notes" class="tool-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="badge-icon">★</div>
+            <span data-i18n="notesTitle">Saved Calculations &amp; Notes</span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label data-i18n="noteTitleLbl">Label / Title</label>
+            <input type="text" id="noteLabelInp" placeholder="e.g. Gear Module 2.0 24T" />
+          </div>
+          <div class="field">
+            <label data-i18n="noteValLbl">Value / Note</label>
+            <input type="text" id="noteValInp" placeholder="e.g. OD = 52.00 mm, Depth = 4.50 mm" />
+          </div>
+        </div>
+
+        <button type="button" id="saveManualNoteBtn" class="btn btn-accent" style="width:100%; margin-bottom:12px;" data-i18n="addNoteBtn">
+          + Save Entry
+        </button>
+
+        <div class="field">
+          <input type="text" id="noteFilterInp" placeholder="Search saved logs..." />
+        </div>
+
+        <div id="notesListBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="mm-ad-slot" id="mmAdSlot"><span>OPPORTUNITY · MECHMATE WEB WORKSPACE</span><small>CNC, Mechanical &amp; Electrical Engineering Tools</small></div>
+  <nav class="mm-bottom-nav" aria-label="Main navigation">
+    <button class="active" data-tab="home"><span>⌂</span><i data-mm-i18n="home">Home</i></button>
+    <button data-tab="tools"><span>▦</span><i data-mm-i18n="toolsNav">Tools</i></button>
+    <button data-tab="saved"><span>▱</span><i data-mm-i18n="savedNav">Saved</i></button>
+    <button data-tab="history"><span>◷</span><i data-mm-i18n="historyNav">History</i></button>
+    <button data-tab="profile"><span>♙</span><i data-mm-i18n="profileNav">Profile</i></button>
+  </nav>
+  <div id="toast">Copied!</div>
+
+  <!-- OPPORTUNITY BRAND SIGNATURE -->
+  <footer class="brand-footer">
+    <strong>OPPORTUNITY</strong> · MECHMATE
+    <span class="brand-tagline">Calculate. Understand. Build.</span>
+    <span class="brand-tagline">An engineering product by OPPORTUNITY</span>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      try {
+        let lang = localStorage.getItem("mechmate_lang") || "my";
+        let activeGearPart = "all";
+
+        const SUB_CATEGORIES = {
+          cnc: [
+            { id: "sec-cnc-vc", en: "Material & Vc", my: "Material & Vc တွက်စက်" },
+            { id: "sec-cnc-tapdie", en: "Tap & Die", my: "Tap & Die အပေါက်/ဝင်ရိုး" },
+            { id: "sec-cnc-pilot", en: "Pilot Drill", my: "Pilot Drill တွက်စက်" }
+          ],
+          mech: [
+            { id: "sec-mech-gear", en: "Gear Cutting", my: "Gear ခုတ်စားတွက်စက်" },
+            { id: "sec-mech-iso", en: "ISO Tolerance", my: "ISO 286 Tolerance" }
+          ],
+          elec: [
+            { id: "sec-elec-ohm", en: "Ohm's Law", my: "Ohm's Law" },
+            { id: "sec-elec-wa", en: "W ↔ A / kW / HP", my: "W ↔ A / kW / HP" },
+            { id: "sec-elec-kwh", en: "kWh & Hz/RPM", my: "kWh နှင့် Hz/RPM" }
+          ],
+          util: [
+            { id: "sec-util-conv", en: "Unit Converter", my: "ယူနစ်ပြောင်းစက်" },
+            { id: "sec-util-notes", en: "Saved Notes", my: "သိမ်းထားသောမှတ်စု" }
+          ]
+        };
+
+        const I18N = {
+          en: {
+            appSub: "Visual CNC, Gear, Mechanical & Electrical App",
+            mainCnc: "CNC & Machining",
+            mainMech: "Gear & Fits",
+            mainElec: "Electrical",
+            mainUtil: "Convert & Notes",
+            copy: "Copy",
+            save: "Save Note",
+            clear: "Clear",
+            vcTitle: "CNC Material List & Speeds/Feeds",
+            vcHint: "Select material & cutter type to auto-fill recommended Vc and Chip Load.",
+            matLabel: "Workpiece Material",
+            toolMatLabel: "Cutter Material",
+            vcInput: "Cutting Speed Vc (m/min)",
+            diaInput: "Tool Diameter D (mm)",
+            fluteInput: "Flutes (Z)",
+            fzInput: "Feed/Tooth fz (mm)",
+            spindleRpm: "Spindle Speed (RPM)",
+            tableFeed: "Table Feed Rate",
+            revFeed: "Feed / Rev (fn)",
+            cncAnimTitle: "Live Milling Cutter Animation",
+            cncBeginnerTip: "Vc (Cutting Speed): How fast the cutter edge slices through metal. Harder metals need slower Vc; softer metals like Aluminum run faster.",
+            tdTitle: "Tap & Die Calculator (Core & Shaft Ø)",
+            tdPreset: "Metric Preset",
+            tdMajor: "Nominal Size M (mm)",
+            tdPitch: "Thread Pitch P (mm)",
+            tapCoreDrill: "Tap Core Drill Ø",
+            dieShaftDia: "Die Shaft Blank Ø",
+            threadDepth: "Thread Depth",
+            clearHole: "Clearance Hole Ø",
+            tdDiagTitle: "Tap Hole vs. Die Shaft Cross-Section",
+            tdBeginnerTip: "Core Drill (D - P): Before tapping an M10×1.5 hole, drill an 8.5mm hole so the tap teeth have metal to cut into without breaking.",
+            pilotTitle: "Large Drill & Pilot Drill Calculator",
+            targetDrill: "Target Drill Diameter (mm)",
+            pointAngle: "Drill Point Angle",
+            workMatHard: "Material Hardness",
+            chiselWidth: "Chisel Edge / Web",
+            recPilot: "Recommended Pilot Drill",
+            pointDepth: "Drill Tip Cone Height",
+            stepSeqLabel: "Step-Drilling Sequence:",
+            pilotDiagTitle: "Why Pilot Drilling Is Needed (Chisel Edge Zone)",
+            pilotBeginnerTip: "Chisel Edge (Web): The flat center tip of a large drill pushes rather than cuts. A Pilot Hole wider than the web removes this dead-center resistance.",
+            gearTitle: "Gear Cutting Calculator (Spur & Helical)",
+            spurGear: "Spur Gear (Straight)",
+            helicalGear: "Helical Gear",
+            gearMod: "Normal Module (m)",
+            gearTeeth: "Teeth Count (Z1)",
+            helixAngle: "Helix Angle β (°)",
+            matingTeeth: "Mating Teeth (Z2)",
+            gearOd: "Outside Dia (OD)",
+            gearPcd: "Pitch Circle (PCD)",
+            gearDepth: "Tooth Depth (h)",
+            gearRoot: "Root Dia (df)",
+            gearCutter: "Involute Cutter #",
+            gearCenter: "Center Distance",
+            gearClear: "Clearance (c)",
+            gearDiagHeader: "Interactive Gear Anatomy (Tap Terms Below)",
+            gpAll: "All Parts",
+            gpPcd: "Pitch Dia",
+            gpMod: "Module (m)",
+            gpAddDed: "Addendum / Dedendum",
+            gpClear: "Clearance (c)",
+            isoTitle: "ISO 286 Tolerance (Limits & Fits)",
+            nomDia: "Nominal Diameter (mm)",
+            holeTol: "Hole Basis",
+            shaftTol: "Shaft Basis",
+            isoDiagTitle: "Visual Tolerance Zone Comparison",
+            ohmTitle: "Ohm's Law & Power Solver",
+            ohmHint: "Enter ANY 2 values to auto-calculate the remaining 2.",
+            ohmDiagTitle: "Live Current Flow Circuit",
+            waTitle: "Watts (W) ↔ Amps (A) / kW / HP",
+            kwhTitle: "kWh & Electricity Cost Estimator",
+            freqTitle: "Frequency (Hz) & Motor RPM",
+            convTitle: "All-in-One Unit Converter",
+            notesTitle: "Saved Calculations & Notes",
+            noteTitleLbl: "Label / Title",
+            noteValLbl: "Value / Note",
+            addNoteBtn: "+ Save Entry"
+          },
+          my: {
+            appSub: "ပုံနှင့်တကွ ရှင်းလင်းပြသပေးသော အင်ဂျင်နီယာတွက်စက်",
+            mainCnc: "CNC & တွင်ခုံ",
+            mainMech: "Gear & Fits",
+            mainElec: "လျှပ်စစ်ပိုင်း",
+            mainUtil: "ယူနစ် & မှတ်စု",
+            copy: "ကူးယူရန်",
+            save: "မှတ်စုသိမ်းရန်",
+            clear: "ရှင်းလင်းရန်",
+            vcTitle: "CNC Material ရွေးချယ်မှုနှင့် Speeds/Feeds",
+            vcHint: "Material ရွေးလိုက်ရုံဖြင့် သင့်တော်သော Vc နှင့် Chip Load ကို အလိုအလျောက် ဖြည့်ပေးပါမည်။",
+            matLabel: "သတ္တုအမျိုးအစား (Material)",
+            toolMatLabel: "ဖြတ်သွားအမျိုးအစား (Tool)",
+            vcInput: "ဖြတ်တောက်နှုန်း Vc (m/min)",
+            diaInput: "ဖြတ်သွားအချင်း D (mm)",
+            fluteInput: "သွားအရေအတွက် (Z)",
+            fzInput: "တစ်သွားစာ ဖြတ်အား fz (mm)",
+            spindleRpm: "လည်ပတ်နှုန်း (RPM)",
+            tableFeed: "ရွေ့လျားနှုန်း (Feed)",
+            revFeed: "တစ်ပတ်စာ ဖြတ်အား (fn)",
+            cncAnimTitle: "Cutter လည်ပတ်ဖြတ်တောက်ပုံ Animation",
+            cncBeginnerTip: "Vc (Cutting Speed): ဖြတ်သွားအစွန်းက သတ္တုကို ဖြတ်တောက်တဲ့ မြန်နှုန်းပါ။ Stainless လို မာတဲ့သတ္တုဆို နှေးနှေးထားရပြီး Aluminum ဆို မြန်မြန်လှည့်နိုင်ပါတယ်။",
+            tdTitle: "Tap & Die တွက်စက် (Core Drill & Shaft Ø)",
+            tdPreset: "Metric ဆိုဒ် ရွေးချယ်ရန်",
+            tdMajor: "အရစ်ဆိုဒ် M (mm)",
+            tdPitch: "အရစ်စိပ်နှုန်း Pitch (mm)",
+            tapCoreDrill: "Tap ဖောက်ရမည့် လွန်သွား Ø",
+            dieShaftDia: "Die လှည့်ရမည့် ဝင်ရိုး Ø",
+            threadDepth: "အရစ်အနက် (Depth)",
+            clearHole: "အလွတ်ပေါက် (Clearance Ø)",
+            tdDiagTitle: "Tap အပေါက်နှင့် Die ဝင်ရိုး ဖြတ်ပိုင်းပုံ",
+            tdBeginnerTip: "Core Drill (D - P): ဥပမာ M10×1.5 အရစ်ဖော်ဖို့ အရင်ဆုံး 8.5mm လွန်သွားနဲ့ အပေါက်ဖောက်ပေးရပါမယ်။ ဒါမှ Tap သွားလေးတွေ ကျိုးမသွားဘဲ အရစ်ပေါ်မှာပါ။",
+            pilotTitle: "Drill ဆိုဒ်ကြီးနှင့် Pilot Drill တွက်စက်",
+            targetDrill: "ဖောက်လိုသော Drill ဆိုဒ် (mm)",
+            pointAngle: "Drill ထိပ်ဖျား ဒီဂရီ",
+            workMatHard: "သတ္တု မာကျောမှု",
+            chiselWidth: "Drill ထိပ်ဖျားအကျယ် (Web)",
+            recPilot: "သင့်တော်သော Pilot Drill",
+            pointDepth: "Drill ထိပ်ချွန် အနက်",
+            stepSeqLabel: "အဆင့်လိုက် ဖောက်သင့်သော Drill အစဉ်-",
+            pilotDiagTitle: "Pilot Drill ဘာကြောင့် ကြိုဖောက်ရသလဲ?",
+            pilotBeginnerTip: "Chisel Edge (Web): Drill ဆိုဒ်ကြီးတွေရဲ့ ဗဟိုထိပ်ပြားလေးက သတ္တုကို မလှီးနိုင်ဘဲ ဖိတွန်းရပါတယ်။ အဲ့ဒီထိပ်ပြားထက် ကြီးတဲ့ Pilot Drill နဲ့ အရင်ဖောက်ထားမှ ဝန်ပေါ့ပါမယ်။",
+            gearTitle: "Gear ခုတ်စားခြင်းဆိုင်ရာ တွက်စက် (Spur & Helical)",
+            spurGear: "Spur Gear (အသွားဖြောင့်)",
+            helicalGear: "Helical Gear (အသွားစောင်း)",
+            gearMod: "Module (m)",
+            gearTeeth: "သွားအရေအတွက် (Z1)",
+            helixAngle: "အသွားစောင်းဒီဂရီ β (°)",
+            matingTeeth: "တွဲဖက် Gear သွား (Z2)",
+            gearOd: "အပြင်အချင်း (OD)",
+            gearPcd: "Pitch Circle (PCD)",
+            gearDepth: "ခုတ်ရမည့် အသွားအနက်",
+            gearRoot: "အခြေအချင်း (Root Ø)",
+            gearCutter: "သုံးရမည့် Cutter နံပါတ်",
+            gearCenter: "ဝင်ရိုးဗဟိုအကွာအဝေး",
+            gearClear: "အောက်ခြေလွတ်ကင်းမှု (c)",
+            gearDiagHeader: "Gear အစိတ်အပိုင်းများ ရှင်းလင်းပြပုံ (အောက်ပါခလုတ်များကို နှိပ်ကြည့်ပါ)",
+            gpAll: "အားလုံးပြရန်",
+            gpPcd: "Pitch Dia နေရာ",
+            gpMod: "Module (m) နေရာ",
+            gpAddDed: "Addendum / Dedendum",
+            gpClear: "Clearance (c) နေရာ",
+            isoTitle: "ISO 286 Tolerance (Limits & Fits)",
+            nomDia: "မူလအချင်း Nominal Ø (mm)",
+            holeTol: "အပေါက် (Hole)",
+            shaftTol: "ဝင်ရိုး (Shaft)",
+            isoDiagTitle: "အပေါက်နှင့် ဝင်ရိုး အတိုးအလျှော့ နှိုင်းယှဉ်ပြပုံ",
+            ohmTitle: "Ohm's Law နှင့် Power တွက်စက်",
+            ohmHint: "တန်ဖိုး (၂) ခု ထည့်လိုက်ရုံဖြင့် ကျန် (၂) ခုကို အလိုအလျောက် တွက်ပေးပါမည်။",
+            ohmDiagTitle: "လျှပ်စီးကြောင်း စီးဆင်းပုံ Circuit",
+            waTitle: "Watts (W) ↔ Amps (A) / kW / HP",
+            kwhTitle: "kWh ယူနစ်နှင့် မီတာခ တွက်စက်",
+            freqTitle: "Frequency (Hz) နှင့် Motor RPM",
+            convTitle: "ဘက်စုံ ယူနစ်ပြောင်းလဲစက်",
+            notesTitle: "သိမ်းဆည်းထားသော တွက်ချက်မှုနှင့် မှတ်စုများ",
+            noteTitleLbl: "ခေါင်းစဉ် / အမည်",
+            noteValLbl: "တန်ဖိုး / မှတ်စု",
+            addNoteBtn: "+ မှတ်စုသိမ်းဆည်းမည်"
+          }
+        };
+
+        const GEAR_EXPLANATIONS = {
+          all: {
+            en: "Tap any button above (Pitch Dia, Module, Addendum/Dedendum, Clearance) to highlight its exact location on the gear tooth.",
+            my: "အပေါ်က ခလုတ်လေးတွေ (Pitch Dia, Module, Addendum/Dedendum, Clearance) ကို နှိပ်ကြည့်ရင် Gear သွားပေါ်က ဘယ်နေရာလဲဆိုတာ အရောင်နဲ့ ထောက်ပြပေးပါမယ်။"
+          },
+          pcd: {
+            en: "Pitch Circle Diameter (PCD): The imaginary circle (blue dashed line) where two mating gears actually make rolling contact. Calculated as PCD = m × Z.",
+            my: "Pitch Circle Diameter (PCD): Gear နှစ်ခု တကယ်ထိတွေ့ လည်ပတ်တဲ့ စိတ်ကူးယဉ် စက်ဝိုင်းမျဉ်း (အပြာရောင်မျဉ်းပြတ်) ဖြစ်ပါတယ်။ တွက်နည်း: PCD = m × Z"
+          },
+          module: {
+            en: "Module (m): The unit of gear tooth size (m = PCD / Z). Two gears can only mesh together if they have the exact same Module.",
+            my: "Module (m): Gear သွားရဲ့ အရွယ်အစား ယူနစ်ပါ (m = PCD / Z)။ Gear နှစ်ခု ချိတ်ဆက်လည်ပတ်ဖို့ Module တန်ဖိုး တူညီရပါမယ်။"
+          },
+          addDed: {
+            en: "Addendum (a = 1m): Height from Pitch Line to Tooth Tip. Dedendum (d = 1.25m): Depth from Pitch Line down to Tooth Root.",
+            my: "Addendum (1m): Pitch မျဉ်းကနေ အသွားထိပ်ဖျားအထိ အမြင့်ဖြစ်ပြီး၊ Dedendum (1.25m): Pitch မျဉ်းကနေ အသွားအခြေ (Root) အထိ အနက်ဖြစ်ပါတယ်။"
+          },
+          clearance: {
+            en: "Clearance (c = 0.25m): The safety gap at the bottom between one gear's tip and the mating gear's root so they don't jam and oil can lubricate.",
+            my: "Clearance (c = 0.25m): တစ်ဖက် Gear ရဲ့ အသွားထိပ်ဖျားနဲ့ နောက်တစ်ဖက် Gear ရဲ့ အောက်ခြေကြား လွတ်နေတဲ့ နေရာလွတ် (အစိမ်းရောင်အကွက်) ဖြစ်ပါတယ်။ အသွားချင်း မထောက်မိစေဖို့နဲ့ ဆီဝင်ဖို့ လိုအပ်ပါတယ်။"
+          }
+        };
+
+        let activeMain = "cnc";
+        let activeSubByMain = {
+          cnc: "sec-cnc-vc",
+          mech: "sec-mech-gear",
+          elec: "sec-elec-ohm",
+          util: "sec-util-conv"
+        };
+
+        function renderSubCategories() {
+          const bar = document.getElementById("subCatBar");
+          const subs = SUB_CATEGORIES[activeMain] || [];
+          const currentSub = activeSubByMain[activeMain];
+
+          bar.innerHTML = subs
+            .map(
+              (s) => `<button type="button" class="sub-cat-btn ${s.id === currentSub ? "active" : ""}" data-sub="${s.id}">
+                ${lang === "my" ? s.my : s.en}
+              </button>`
+            )
+            .join("");
+
+          bar.querySelectorAll(".sub-cat-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeSubByMain[activeMain] = btn.getAttribute("data-sub");
+              renderSubCategories();
+              showActiveSection();
+            });
+          });
+        }
+
+        function showActiveSection() {
+          const targetId = activeSubByMain[activeMain];
+          document.querySelectorAll(".tool-section").forEach((sec) => sec.classList.remove("active"));
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) targetEl.classList.add("active");
+        }
+
+        function applyDashboardTranslations() {
+          const labels = {
+            en: {
+              eyebrow:"ENGINEERING WORKSPACE", hero1:"Work Smarter.", hero2:"Build Better.", heroDesc:"Your tools. Your knowledge. One workspace.",
+              quick:"Quick Access", viewAll:"View all →", cnc:"CNC & Machining", mechanical:"Mechanical", electrical:"Electrical", workshop:"Workshop", explore:"Explore tools →",
+              recent:"Recently Used", seeHistory:"See history →", speeds:"Speeds & Feeds", gear:"Gear Calculator", open:"Open →",
+              toolsEyebrow:"ENGINEERING LIBRARY", allTools:"All Tools", search:"Search calculators and tools...", historyEyebrow:"YOUR WORKSPACE", history:"History", historyTitle:"Calculation history", historyDesc:"Recently opened tools will appear here. Your local activity stays on this device.",
+              profileEyebrow:"OPPORTUNITY ACCOUNT", profile:"Profile & Settings", user:"MechMate User", freePlan:"Free Plan · Ads supported", language:"Language", premium:"MechMate Premium", exploreBenefits:"Explore plans →", storage:"Data storage", storageDesc:"Saved notes are stored on this device", version:"Version", savedEyebrow:"YOUR WORKSPACE", saved:"Saved", savedDesc:"Your saved calculations and notes are available below.", openNotes:"Open Saved Notes →", home:"Home", toolsNav:"Tools", savedNav:"Saved", historyNav:"History", profileNav:"Profile", adLabel:"OPPORTUNITY · MECHMATE WEB", premiumTitle:"Choose your MechMate plan", premiumIntro:"Start free and upgrade when you need more tools and a cleaner workspace.", freeTitle:"Free", freePrice:"$0", freeFeature1:"Core engineering calculators", freeFeature2:"Basic saved notes", freeFeature3:"Ads supported", premiumTitle2:"Premium", premiumPrice:"Coming soon", premiumFeature1:"Ad-free experience", premiumFeature2:"Advanced tools and references", premiumFeature3:"Unlimited history & cloud sync", premiumFeature4:"PDF reports and exports", chooseFree:"Current plan", choosePremium:"Premium coming soon", planNote:"Subscriptions and payment are not connected yet. No charge will be made in this preview.", close:"Close"
+            },
+            my: {
+              eyebrow:"အင်ဂျင်နီယာလုပ်ငန်းသုံး Workspace", hero1:"ပိုမိုထက်မြက်စွာ အလုပ်လုပ်ပါ။", hero2:"ပိုမိုကောင်းမွန်စွာ တည်ဆောက်ပါ။", heroDesc:"သင့် Tools များ၊ သင့်အသိပညာများ — တစ်နေရာတည်းမှာ။",
+              quick:"အမြန်အသုံးပြုရန်", viewAll:"အားလုံးကြည့်ရန် →", cnc:"CNC နှင့် Machining", mechanical:"Mechanical", electrical:"Electrical", workshop:"Workshop", explore:"Tools ကြည့်ရန် →",
+              recent:"မကြာသေးမီက အသုံးပြုခဲ့သည်", seeHistory:"မှတ်တမ်းကြည့်ရန် →", speeds:"Speeds & Feeds", gear:"Gear Calculator", open:"ဖွင့်ရန် →",
+              toolsEyebrow:"ENGINEERING LIBRARY", allTools:"Tools အားလုံး", search:"Calculator နှင့် Tools ရှာရန်...", historyEyebrow:"သင့် Workspace", history:"အသုံးပြုမှုမှတ်တမ်း", historyTitle:"တွက်ချက်မှုမှတ်တမ်း", historyDesc:"မကြာသေးမီက ဖွင့်ခဲ့သော Tools များကို ဒီနေရာမှာ ပြသပါမယ်။ လက်ရှိလုပ်ဆောင်ချက်များကို ဒီစက်ထဲမှာသာ သိမ်းထားပါတယ်။",
+              profileEyebrow:"OPPORTUNITY ACCOUNT", profile:"ကိုယ်ရေးအချက်အလက်နှင့် Settings", user:"MechMate အသုံးပြုသူ", freePlan:"Free Plan · Ads supported", language:"ဘာသာစကား", premium:"MechMate Premium", exploreBenefits:"Plan များကြည့်ရန် →", storage:"Data သိမ်းဆည်းမှု", storageDesc:"သိမ်းထားသော Notes များကို ဒီစက်ထဲမှာ သိမ်းထားပါတယ်", version:"Version", savedEyebrow:"သင့် Workspace", saved:"သိမ်းဆည်းထားသည်များ", savedDesc:"သိမ်းထားသော တွက်ချက်မှုများနှင့် Notes များကို အောက်တွင် ကြည့်နိုင်ပါတယ်။", openNotes:"Saved Notes ဖွင့်ရန် →", home:"ပင်မ", toolsNav:"Tools", savedNav:"သိမ်းဆည်းမှု", historyNav:"မှတ်တမ်း", profileNav:"Profile", adLabel:"OPPORTUNITY · MECHMATE WEB", premiumTitle:"MechMate Plan ရွေးချယ်ပါ", premiumIntro:"Free နဲ့ စတင်အသုံးပြုပြီး လိုအပ်လာတဲ့အခါ Premium သို့ အဆင့်မြှင့်နိုင်ပါတယ်။", freeTitle:"အခမဲ့", freePrice:"အခမဲ့", freeFeature1:"အခြေခံ Engineering Calculator များ", freeFeature2:"အခြေခံ Notes သိမ်းဆည်းမှု", freeFeature3:"ကြော်ငြာ ပါဝင်မည်", premiumTitle2:"Premium", premiumPrice:"မကြာမီ", premiumFeature1:"ကြော်ငြာမပါသော အသုံးပြုမှု", premiumFeature2:"အဆင့်မြင့် Tools နှင့် Reference များ", premiumFeature3:"History အကန့်အသတ်မရှိ + Cloud Sync", premiumFeature4:"PDF Report နှင့် Export", chooseFree:"လက်ရှိ Plan", choosePremium:"Premium မကြာမီရရှိမည်", planNote:"Subscription နှင့် ငွေပေးချေမှုစနစ် မချိတ်ဆက်ရသေးပါ။ ယခု Preview မှာ ငွေကောက်ခံခြင်း မရှိပါ။", close:"ပိတ်ရန်"
+            }
+          };
+          const d = labels[lang] || labels.my;
+          document.querySelectorAll('[data-mm-i18n]').forEach(el => { const k=el.dataset.mmI18n; if(d[k]) el.textContent=d[k]; });
+          document.querySelectorAll('[data-mm-i18n-placeholder]').forEach(el => { const k=el.dataset.mmI18nPlaceholder; if(d[k]) el.placeholder=d[k]; });
+          document.documentElement.lang = lang === 'my' ? 'my' : 'en';
+          const langLabel = document.getElementById('langLabel');
+          if (langLabel) langLabel.textContent = lang === 'my' ? 'MY' : 'EN';
+          const profileLang = document.querySelector('#profileLangBtn b');
+          if (profileLang) profileLang.textContent = lang === 'my' ? 'မြန်မာ / English　→' : 'English / မြန်မာ　→';
+        }
+
+        function applyTranslations() {
+          const dict = I18N[lang];
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            const k = el.getAttribute("data-i18n");
+            if (dict[k]) el.innerHTML = dict[k];
+          });
+          document.getElementById("langLabel").textContent = lang === "my" ? "MY" : "EN";
+          localStorage.setItem("mechmate_lang", lang);
+          applyDashboardTranslations();
+          renderSubCategories();
+          updateGearAnatomyHighlight();
+          calcIso();
+        }
+
+        document.querySelectorAll("#mainCatNav .main-cat-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#mainCatNav .main-cat-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeMain = btn.getAttribute("data-main");
+            renderSubCategories();
+            showActiveSection();
+          });
+        });
+
+        document.getElementById("langBtn").addEventListener("click", () => {
+          lang = lang === "my" ? "en" : "my";
+          applyTranslations();
+        });
+
+        function showToast(msg) {
+          const t = document.getElementById("toast");
+          t.textContent = msg;
+          t.classList.add("show");
+          setTimeout(() => t.classList.remove("show"), 1700);
+        }
+
+        function copyText(txt) {
+          if (!txt) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast("Copied!")).catch(() => fallbackCopy(txt));
+          } else {
+            fallbackCopy(txt);
+          }
+        }
+
+        function fallbackCopy(txt) {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Copied!");
+        }
+
+        // =====================================================================
+        // 1. CNC MATERIAL & SPEEDS/FEEDS
+        // =====================================================================
+        const CNC_MATERIALS = {
+          mild:   { carbide: { vc: 140, fz: 0.06 }, hss: { vc: 35, fz: 0.04 } },
+          s45c:   { carbide: { vc: 120, fz: 0.05 }, hss: { vc: 28, fz: 0.035 } },
+          sus304: { carbide: { vc: 75,  fz: 0.04 }, hss: { vc: 16, fz: 0.025 } },
+          alu:    { carbide: { vc: 320, fz: 0.08 }, hss: { vc: 90, fz: 0.06 } },
+          brass:  { carbide: { vc: 220, fz: 0.07 }, hss: { vc: 65, fz: 0.05 } },
+          cast:   { carbide: { vc: 110, fz: 0.06 }, hss: { vc: 25, fz: 0.04 } },
+          ti:     { carbide: { vc: 50,  fz: 0.035 }, hss: { vc: 12, fz: 0.02 } }
+        };
+
+        let lastVcLog = "";
+
+        function applyCncPreset() {
+          const mat = document.getElementById("cncMatSelect").value;
+          const tool = document.getElementById("cncToolMat").value;
+          const preset = CNC_MATERIALS[mat]?.[tool];
+          if (preset) {
+            document.getElementById("cncVc").value = preset.vc;
+            document.getElementById("cncFz").value = preset.fz;
+          }
+          calcCncSpeeds();
+        }
+
+        function calcCncSpeeds() {
+          const vc = parseFloat(document.getElementById("cncVc").value);
+          const d = parseFloat(document.getElementById("cncD").value);
+          const z = parseInt(document.getElementById("cncZ").value, 10) || 1;
+          const fz = parseFloat(document.getElementById("cncFz").value) || 0;
+          if (isNaN(vc) || isNaN(d) || d <= 0) return;
+
+          const rpm = (vc * 1000) / (Math.PI * d);
+          const fn = z * fz;
+          const feed = rpm * fn;
+
+          document.getElementById("outCncRpm").textContent = Math.round(rpm) + " RPM";
+          document.getElementById("outCncFeed").textContent = Math.round(feed) + " mm/min";
+          document.getElementById("outCncFn").textContent = fn.toFixed(3) + " mm/rev";
+          document.getElementById("cncAnimBadge").textContent = Math.round(rpm) + " RPM";
+          document.getElementById("svgToolDLabel").textContent = `D = ${d}mm`;
+
+          const animDur = Math.max(0.15, Math.min(1.5, 2500 / Math.max(100, rpm)));
+          document.getElementById("cncFluteGroup").style.animationDuration = animDur + "s";
+
+          lastVcLog = `Ø${d}mm (${z}F) @ Vc=${vc}: ${Math.round(rpm)} RPM, Feed=${Math.round(feed)} mm/min`;
+        }
+
+        document.getElementById("cncMatSelect").addEventListener("change", applyCncPreset);
+        document.getElementById("cncToolMat").addEventListener("change", applyCncPreset);
+        ["cncVc", "cncD", "cncZ", "cncFz"].forEach((id) => document.getElementById(id).addEventListener("input", calcCncSpeeds));
+        document.getElementById("copyVcBtn").addEventListener("click", () => copyText(lastVcLog));
+        document.getElementById("saveVcBtn").addEventListener("click", () => {
+          if (lastVcLog) addSavedNote("CNC Speeds & Feeds", lastVcLog);
+        });
+
+        // =====================================================================
+        // 2. TAP & DIE CALCULATOR
+        // =====================================================================
+        let lastTdLog = "";
+
+        function calcTapDie() {
+          const d = parseFloat(document.getElementById("tdDia").value);
+          const p = parseFloat(document.getElementById("tdPitch").value);
+          if (isNaN(d) || isNaN(p) || d <= 0 || p <= 0) return;
+
+          const tapDrill = d - p;
+          const dieShaft = d - 0.1 * p;
+          const threadDepth = 0.61343 * p;
+          const clearHole = d <= 6 ? d + 0.6 : d <= 12 ? d + 1.0 : d <= 20 ? d + 1.5 : d + 2.0;
+
+          document.getElementById("outTapDrill").textContent = tapDrill.toFixed(2) + " mm";
+          document.getElementById("outDieShaft").textContent = dieShaft.toFixed(2) + " mm";
+          document.getElementById("outThreadDepth").textContent = threadDepth.toFixed(2) + " mm";
+          document.getElementById("outClearHole").textContent = clearHole.toFixed(2) + " mm";
+
+          document.getElementById("svgTdSpecLabel").textContent = `M${d} × ${p}`;
+          document.getElementById("svgCoreLabel").textContent = `Core: ${tapDrill.toFixed(2)}`;
+          document.getElementById("svgDieLabel").textContent = `Shaft Ø: ${dieShaft.toFixed(2)}`;
+
+          lastTdLog = `M${d}×${p}: Tap Drill=${tapDrill.toFixed(2)}mm, Die Shaft=${dieShaft.toFixed(2)}mm, Depth=${threadDepth.toFixed(2)}mm`;
+        }
+
+        document.getElementById("tdPresetSelect").addEventListener("change", (e) => {
+          if (e.target.value !== "custom") {
+            const [m, p] = e.target.value.split(",");
+            document.getElementById("tdDia").value = m;
+            document.getElementById("tdPitch").value = p;
+            calcTapDie();
+          }
+        });
+        ["tdDia", "tdPitch"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", () => {
+            document.getElementById("tdPresetSelect").value = "custom";
+            calcTapDie();
+          });
+        });
+        document.getElementById("copyTdBtn").addEventListener("click", () => copyText(lastTdLog));
+        document.getElementById("saveTdBtn").addEventListener("click", () => {
+          if (lastTdLog) addSavedNote("Tap & Die Spec", lastTdLog);
+        });
+
+        // =====================================================================
+        // 3. PILOT DRILL CALCULATOR
+        // =====================================================================
+        let lastPilotLog = "";
+
+        function calcPilotDrill() {
+          const target = parseFloat(document.getElementById("pilotTarget").value);
+          const angleDeg = parseFloat(document.getElementById("pilotAngle").value) || 118;
+          const hardness = document.getElementById("pilotMat").value;
+          if (isNaN(target) || target <= 0) return;
+
+          const webWidth = target * 0.14;
+          const rawPilot = Math.max(2.0, webWidth * 1.5);
+          const recPilot = Math.round(rawPilot * 2) / 2;
+          const halfRad = ((angleDeg / 2) * Math.PI) / 180;
+          const tipHeight = (target / 2) / Math.tan(halfRad);
+
+          const steps = [];
+          if (target <= 8) {
+            steps.push(`Ø ${target.toFixed(1)} mm (Direct)`);
+          } else {
+            steps.push(`Ø ${recPilot.toFixed(1)} mm (Pilot)`);
+            const jump = hardness === "hard" ? 6 : 9;
+            let curr = recPilot;
+            while (target - curr > jump) {
+              curr = Math.round((curr + jump) * 2) / 2;
+              if (curr < target - 1.5) steps.push(`Ø ${curr.toFixed(1)} mm`);
+              else break;
+            }
+            steps.push(`Ø ${target.toFixed(1)} mm (Final)`);
+          }
+
+          document.getElementById("outWebWidth").textContent = webWidth.toFixed(2) + " mm";
+          document.getElementById("outRecPilot").textContent = "Ø " + recPilot.toFixed(1) + " mm";
+          document.getElementById("outTipHeight").textContent = tipHeight.toFixed(2) + " mm";
+          document.getElementById("svgPilotTag").textContent = `Pilot Ø${recPilot.toFixed(1)}`;
+          document.getElementById("svgMainTag").textContent = `Main Ø${target}`;
+
+          document.getElementById("pilotStepFlow").innerHTML = steps
+            .map((s, idx) => {
+              const last = idx === steps.length - 1;
+              return `<span class="step-chip ${last ? "final" : ""}">${s}</span>${!last ? "<span>→</span>" : ""}`;
+            })
+            .join("");
+
+          lastPilotLog = `Target Ø${target}mm: Pilot=Ø${recPilot.toFixed(1)}mm | Steps: ${steps.join(" -> ")}`;
+        }
+
+        ["pilotTarget", "pilotAngle", "pilotMat"].forEach((id) => document.getElementById(id).addEventListener("input", calcPilotDrill));
+        document.getElementById("copyPilotBtn").addEventListener("click", () => copyText(lastPilotLog));
+        document.getElementById("savePilotBtn").addEventListener("click", () => {
+          if (lastPilotLog) addSavedNote("Pilot Drill Plan", lastPilotLog);
+        });
+
+        // =====================================================================
+        // 4. GEAR CUTTING CALCULATOR & ANATOMY HIGHLIGHTER
+        // =====================================================================
+        let gearType = "spur";
+        let lastGearLog = "";
+
+        function getInvoluteCutter(zv) {
+          if (zv <= 13) return "#1 (12–13T)";
+          if (zv <= 16) return "#2 (14–16T)";
+          if (zv <= 20) return "#3 (17–20T)";
+          if (zv <= 25) return "#4 (21–25T)";
+          if (zv <= 34) return "#5 (26–34T)";
+          if (zv <= 54) return "#6 (35–54T)";
+          if (zv <= 134) return "#7 (55–134T)";
+          return "#8 (135T–Rack)";
+        }
+
+        function calcGear() {
+          const m = parseFloat(document.getElementById("gearMod").value);
+          const z1 = parseInt(document.getElementById("gearZ1").value, 10);
+          const z2 = parseInt(document.getElementById("gearZ2").value, 10) || z1;
+          const betaDeg = gearType === "helical" ? (parseFloat(document.getElementById("gearBeta").value) || 0) : 0;
+
+          if (isNaN(m) || isNaN(z1) || m <= 0 || z1 < 4) return;
+
+          const betaRad = (betaDeg * Math.PI) / 180;
+          const cosB = Math.cos(betaRad);
+          const mt = m / cosB;
+          const pcd = mt * z1;
+          const addendum = 1.0 * m;
+          const dedendum = 1.25 * m;
+          const wholeDepth = 2.25 * m;
+          const clearance = 0.25 * m;
+          const od = pcd + 2 * addendum;
+          const rootDia = pcd - 2 * dedendum;
+          const centerDist = (mt * (z1 + z2)) / 2;
+          const zv = z1 / Math.pow(cosB, 3);
+          const cutter = getInvoluteCutter(Math.round(zv));
+
+          document.getElementById("outGearOd").textContent = od.toFixed(2) + " mm";
+          document.getElementById("outGearPcd").textContent = pcd.toFixed(2) + " mm";
+          document.getElementById("outGearDepth").textContent = wholeDepth.toFixed(2) + " mm";
+          document.getElementById("outGearRoot").textContent = rootDia.toFixed(2) + " mm";
+          document.getElementById("outGearCutter").textContent = cutter;
+          document.getElementById("outGearCenter").textContent = centerDist.toFixed(2) + " mm";
+          document.getElementById("outGearClear").textContent = clearance.toFixed(2) + " mm";
+          document.getElementById("svgGearModVal").textContent = m.toFixed(2);
+
+          lastGearLog = `${gearType.toUpperCase()} Gear m=${m}, Z=${z1}: OD=${od.toFixed(2)}mm, PCD=${pcd.toFixed(2)}mm, Depth=${wholeDepth.toFixed(2)}mm, Cutter ${cutter}`;
+        }
+
+        function updateGearAnatomyHighlight() {
+          const pcdLine = document.getElementById("gLinePcd");
+          const modGroup = document.getElementById("gGroupModule");
+          const addDedGroup = document.getElementById("gGroupAddDed");
+          const clearGroup = document.getElementById("gGroupClearance");
+
+          [pcdLine, modGroup, addDedGroup, clearGroup].forEach((el) => el.classList.remove("pulse-highlight"));
+
+          if (activeGearPart === "pcd") pcdLine.classList.add("pulse-highlight");
+          else if (activeGearPart === "module") modGroup.classList.add("pulse-highlight");
+          else if (activeGearPart === "addDed") addDedGroup.classList.add("pulse-highlight");
+          else if (activeGearPart === "clearance") clearGroup.classList.add("pulse-highlight");
+
+          const info = GEAR_EXPLANATIONS[activeGearPart] || GEAR_EXPLANATIONS.all;
+          document.getElementById("gearExplainText").textContent = lang === "my" ? info.my : info.en;
+        }
+
+        document.querySelectorAll("#gearAnatomyPills .pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#gearAnatomyPills .pill").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeGearPart = btn.getAttribute("data-gpart");
+            updateGearAnatomyHighlight();
+          });
+        });
+
+        document.querySelectorAll("#gearTypePills .pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#gearTypePills .pill").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            gearType = btn.getAttribute("data-gtype");
+            document.getElementById("gearHelixField").style.display = gearType === "helical" ? "block" : "none";
+            calcGear();
+          });
+        });
+
+        ["gearMod", "gearZ1", "gearBeta", "gearZ2"].forEach((id) => document.getElementById(id).addEventListener("input", calcGear));
+        document.getElementById("copyGearBtn").addEventListener("click", () => copyText(lastGearLog));
+        document.getElementById("saveGearBtn").addEventListener("click", () => {
+          if (lastGearLog) addSavedNote("Gear Cutting Spec", lastGearLog);
+        });
+
+        // =====================================================================
+        // 5. ISO 286 TOLERANCE SYSTEM
+        // =====================================================================
+        const ISO_STEPS = [
+          { min: 1, max: 3 }, { min: 3, max: 6 }, { min: 6, max: 10 },
+          { min: 10, max: 18 }, { min: 18, max: 30 }, { min: 30, max: 50 },
+          { min: 50, max: 80 }, { min: 80, max: 120 }, { min: 120, max: 180 },
+          { min: 180, max: 250 }
+        ];
+
+        const ISO_HOLES = {
+          H6:  [[6,0],[8,0],[9,0],[11,0],[13,0],[16,0],[19,0],[22,0],[25,0],[29,0]],
+          H7:  [[10,0],[12,0],[15,0],[18,0],[21,0],[25,0],[30,0],[35,0],[40,0],[46,0]],
+          H8:  [[14,0],[18,0],[22,0],[27,0],[33,0],[39,0],[46,0],[54,0],[63,0],[72,0]],
+          H9:  [[25,0],[30,0],[36,0],[43,0],[52,0],[62,0],[74,0],[87,0],[100,0],[115,0]],
+          H11: [[60,0],[75,0],[90,0],[110,0],[130,0],[160,0],[190,0],[220,0],[250,0],[290,0]]
+        };
+
+        const ISO_SHAFTS = {
+          f7:  [[-6,-16],[-10,-22],[-13,-28],[-16,-34],[-20,-41],[-25,-50],[-30,-60],[-36,-71],[-43,-83],[-50,-96]],
+          g6:  [[-2,-8],[-4,-12],[-5,-14],[-6,-17],[-7,-20],[-9,-25],[-10,-29],[-12,-34],[-14,-39],[-15,-44]],
+          h6:  [[0,-6],[0,-8],[0,-9],[0,-11],[0,-13],[0,-16],[0,-19],[0,-22],[0,-25],[0,-29]],
+          js6: [[3,-3],[4,-4],[4.5,-4.5],[5.5,-5.5],[6.5,-6.5],[8,-8],[9.5,-9.5],[11,-11],[12.5,-12.5],[14.5,-14.5]],
+          k6:  [[6,0],[9,1],[10,1],[12,1],[15,2],[18,2],[21,2],[25,3],[28,3],[33,4]],
+          m6:  [[8,2],[12,4],[15,6],[18,7],[21,8],[25,9],[30,11],[35,13],[40,15],[46,17]],
+          p6:  [[12,6],[20,12],[24,15],[29,18],[35,22],[42,26],[51,32],[59,37],[68,43],[79,50]]
+        };
+
+        let lastIsoLog = "";
+
+        function calcIso() {
+          const d = parseFloat(document.getElementById("isoDia").value);
+          const hKey = document.getElementById("isoHole").value;
+          const sKey = document.getElementById("isoShaft").value;
+          if (isNaN(d) || d < 1 || d > 250) return;
+
+          let idx = ISO_STEPS.findIndex((s) => d > s.min && d <= s.max);
+          if (idx === -1 && d === 1) idx = 0;
+          if (idx === -1) return;
+
+          const hDev = ISO_HOLES[hKey][idx];
+          const sDev = ISO_SHAFTS[sKey][idx];
+
+          const hMax = (d + hDev[0] / 1000).toFixed(3);
+          const hMin = (d + hDev[1] / 1000).toFixed(3);
+          const sMax = (d + sDev[0] / 1000).toFixed(3);
+          const sMin = (d + sDev[1] / 1000).toFixed(3);
+
+          const maxClear = hDev[0] - sDev[1];
+          const minClear = hDev[1] - sDev[0];
+
+          const badge = document.getElementById("isoFitBadge");
+          const tipBox = document.getElementById("isoBeginnerTip");
+
+          if (minClear >= 0) {
+            badge.className = "fit-badge fit-clear";
+            badge.textContent = "Clearance Fit";
+            tipBox.textContent = lang === "my"
+              ? "Clearance Fit: ဝင်ရိုး (Shaft) က အပေါက် (Hole) ထက် အမြဲသေးနေတာကြောင့် လွတ်လွတ်လပ်လပ် လည်ပတ်နိုင်၊ ဝင်ထွက်နိုင်ပါတယ်။"
+              : "Clearance Fit: The shaft is always smaller than the hole, allowing free sliding or rotation.";
+          } else if (maxClear <= 0) {
+            badge.className = "fit-badge fit-inter";
+            badge.textContent = "Interference Fit";
+            tipBox.textContent = lang === "my"
+              ? "Interference Fit: ဝင်ရိုး (Shaft) က အပေါက် (Hole) ထက် ပိုကြီးနေတာကြောင့် Hydraulic Press နဲ့ ဖိရိုက်သွင်းရမယ့် အကျပ်စွပ်ပုံစံပါ။"
+              : "Interference Fit: The shaft is larger than the hole, requiring force/press fitting to lock permanently.";
+          } else {
+            badge.className = "fit-badge fit-trans";
+            badge.textContent = "Transition Fit";
+            tipBox.textContent = lang === "my"
+              ? "Transition Fit: အပေါက်နဲ့ ဝင်ရိုး အရွယ်အစား အနီးစပ်ဆုံး တူညီနေပြီး လက်နဲ့ ခပ်တင်းတင်း ဖိသွင်းရမယ့် အံဝင်ပုံစံပါ။"
+              : "Transition Fit: Very tight tolerance zone where the shaft may have slight clearance or light interference.";
+          }
+
+          document.getElementById("isoHeadLabel").textContent = `Ø${d} ${hKey}/${sKey}`;
+          document.getElementById("isoHoleOut").innerHTML = `Dev: +${hDev[0]} / ${hDev[1]} µm<br>Max: <strong>${hMax}</strong> | Min: <strong>${hMin}</strong> mm`;
+          const sUp = sDev[0] > 0 ? `+${sDev[0]}` : sDev[0];
+          const sLo = sDev[1] > 0 ? `+${sDev[1]}` : sDev[1];
+          document.getElementById("isoShaftOut").innerHTML = `Dev: ${sUp} / ${sLo} µm<br>Max: <strong>${sMax}</strong> | Min: <strong>${sMin}</strong> mm`;
+
+          const scale = 1.4;
+          const rectH = document.getElementById("svgIsoHole");
+          const rectS = document.getElementById("svgIsoShaft");
+          rectH.setAttribute("x", Math.max(40, Math.min(270, 160 + hDev[1] * scale)));
+          rectH.setAttribute("width", Math.max(8, Math.min(110, (hDev[0] - hDev[1]) * scale)));
+          rectS.setAttribute("x", Math.max(40, Math.min(270, 160 + sDev[1] * scale)));
+          rectS.setAttribute("width", Math.max(8, Math.min(110, (sDev[0] - sDev[1]) * scale)));
+
+          lastIsoLog = `Ø${d} ${hKey}/${sKey}: Hole [${hMin}..${hMax}], Shaft [${sMin}..${sMax}]`;
+        }
+
+        ["isoDia", "isoHole", "isoShaft"].forEach((id) => document.getElementById(id).addEventListener("input", calcIso));
+        document.getElementById("copyIsoBtn").addEventListener("click", () => copyText(lastIsoLog));
+        document.getElementById("saveIsoBtn").addEventListener("click", () => {
+          if (lastIsoLog) addSavedNote("ISO 286 Fit", lastIsoLog);
+        });
+
+        // =====================================================================
+        // 6. ELECTRICAL SOLVERS
+        // =====================================================================
+        let lastOhmLog = "";
+        function solveOhm() {
+          const v = parseFloat(document.getElementById("ohmV").value);
+          const i = parseFloat(document.getElementById("ohmI").value);
+          const r = parseFloat(document.getElementById("ohmR").value);
+          const p = parseFloat(document.getElementById("ohmP").value);
+
+          const hasV = !isNaN(v) && document.getElementById("ohmV").value !== "";
+          const hasI = !isNaN(i) && document.getElementById("ohmI").value !== "";
+          const hasR = !isNaN(r) && document.getElementById("ohmR").value !== "";
+          const hasP = !isNaN(p) && document.getElementById("ohmP").value !== "";
+
+          if ([hasV, hasI, hasR, hasP].filter(Boolean).length < 2) {
+            ["resOhmV", "resOhmI", "resOhmR", "resOhmP"].forEach((id) => (document.getElementById(id).textContent = "—"));
+            lastOhmLog = "";
+            return;
+          }
+
+          let rv = v, ri = i, rr = r, rp = p;
+          if (hasV && hasI) { rr = v / i; rp = v * i; }
+          else if (hasV && hasR) { ri = v / r; rp = (v * v) / r; }
+          else if (hasV && hasP) { ri = p / v; rr = (v * v) / p; }
+          else if (hasI && hasR) { rv = i * r; rp = i * i * r; }
+          else if (hasI && hasP) { rv = p / i; rr = p / (i * i); }
+          else if (hasR && hasP) { rv = Math.sqrt(p * r); ri = Math.sqrt(p / r); }
+
+          if (!isFinite(rv) || !isFinite(ri) || !isFinite(rr) || !isFinite(rp)) return;
+          document.getElementById("resOhmV").textContent = rv.toFixed(2) + " V";
+          document.getElementById("resOhmI").textContent = ri.toFixed(3) + " A";
+          document.getElementById("resOhmR").textContent = rr.toFixed(2) + " Ω";
+          document.getElementById("resOhmP").textContent = rp.toFixed(2) + " W";
+
+          document.getElementById("svgCircuitV").textContent = rv.toFixed(0) + "V";
+          document.getElementById("svgCircuitR").textContent = rr.toFixed(1) + "Ω";
+          document.getElementById("svgCircuitI").textContent = `Current Flow (I) = ${ri.toFixed(2)} A →`;
+
+          lastOhmLog = `V=${rv.toFixed(2)}V, I=${ri.toFixed(3)}A, R=${rr.toFixed(2)}Ω, P=${rp.toFixed(2)}W`;
+        }
+
+        ["ohmV", "ohmI", "ohmR", "ohmP"].forEach((id) => document.getElementById(id).addEventListener("input", solveOhm));
+        document.getElementById("ohmResetBtn").addEventListener("click", () => {
+          ["ohmV", "ohmI", "ohmR", "ohmP"].forEach((id) => (document.getElementById(id).value = ""));
+          solveOhm();
+        });
+        document.getElementById("copyOhmBtn").addEventListener("click", () => copyText(lastOhmLog));
+        document.getElementById("saveOhmBtn").addEventListener("click", () => {
+          if (lastOhmLog) addSavedNote("Ohm's Law", lastOhmLog);
+        });
+
+        // Watts <-> Amps
+        let waSys = "dc", waMode = "p2i", lastWaLog = "";
+        function calcWa() {
+          const val = parseFloat(document.getElementById("waVal").value);
+          const u = document.getElementById("waUnit").value;
+          const v = parseFloat(document.getElementById("waVolts").value);
+          const pf = waSys === "dc" ? 1 : (parseFloat(document.getElementById("waPf").value) || 0.85);
+          if (isNaN(val) || isNaN(v) || v <= 0) return;
+
+          const s3 = Math.sqrt(3);
+          let w = 0, a = 0;
+          if (waMode === "p2i") {
+            w = u === "kw" ? val * 1000 : u === "hp" ? val * 745.7 : val;
+            a = waSys === "dc" ? w / v : waSys === "ac1" ? w / (v * pf) : w / (s3 * v * pf);
+          } else {
+            a = val;
+            w = waSys === "dc" ? a * v : waSys === "ac1" ? a * v * pf : a * v * s3 * pf;
+          }
+
+          const kw = w / 1000;
+          const hp = w / 745.7;
+          const kva = kw / pf;
+
+          document.getElementById("resWaA").textContent = a.toFixed(2) + " A";
+          document.getElementById("resWaKw").textContent = kw.toFixed(3) + " kW";
+          document.getElementById("resWaHp").textContent = hp.toFixed(2) + " HP";
+          document.getElementById("resWaKva").textContent = kva.toFixed(2) + " kVA";
+          lastWaLog = `${waSys.toUpperCase()} @ ${v}V: ${a.toFixed(2)}A | ${kw.toFixed(3)}kW (${hp.toFixed(2)}HP)`;
+        }
+
+        document.querySelectorAll("#waSysPills .pill").forEach((b) => {
+          b.addEventListener("click", () => {
+            document.querySelectorAll("#waSysPills .pill").forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            waSys = b.getAttribute("data-sys");
+            document.getElementById("waVolts").value = waSys === "ac3" ? "380" : waSys === "ac1" ? "220" : "24";
+            document.getElementById("waPfBox").style.display = waSys === "dc" ? "none" : "block";
+            calcWa();
+          });
+        });
+
+        document.querySelectorAll("#waModePills .pill").forEach((b) => {
+          b.addEventListener("click", () => {
+            document.querySelectorAll("#waModePills .pill").forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            waMode = b.getAttribute("data-mode");
+            document.getElementById("waValLabel").textContent = waMode === "p2i" ? "Power Input" : "Current Input (Amps)";
+            document.getElementById("waUnit").style.display = waMode === "p2i" ? "block" : "none";
+            calcWa();
+          });
+        });
+
+        ["waVal", "waUnit", "waVolts", "waPf"].forEach((id) => document.getElementById(id).addEventListener("input", calcWa));
+        document.getElementById("copyWaBtn").addEventListener("click", () => copyText(lastWaLog));
+        document.getElementById("saveWaBtn").addEventListener("click", () => {
+          if (lastWaLog) addSavedNote("Watts / Amps", lastWaLog);
+        });
+
+        // kWh & Hz/RPM
+        function calcKwhHz() {
+          const w = parseFloat(document.getElementById("kwhW").value) || 0;
+          const h = parseFloat(document.getElementById("kwhH").value) || 0;
+          const d = parseFloat(document.getElementById("kwhD").value) || 0;
+          const r = parseFloat(document.getElementById("kwhR").value) || 0;
+          const dayKwh = (w / 1000) * h;
+          const monKwh = dayKwh * d;
+          document.getElementById("resKwhDay").textContent = dayKwh.toFixed(2) + " kWh";
+          document.getElementById("resKwhMon").textContent = monKwh.toFixed(2) + " kWh";
+          document.getElementById("resKwhBill").textContent = Math.round(monKwh * r).toLocaleString() + " MMK";
+
+          const f = parseFloat(document.getElementById("hzVal").value) || 50;
+          const p = parseInt(document.getElementById("hzPoles").value, 10) || 4;
+          const s = parseFloat(document.getElementById("hzSlip").value) || 0;
+          const ms = 1000 / f;
+          const sync = (120 * f) / p;
+          const act = sync * (1 - s / 100);
+          document.getElementById("resHzMs").textContent = ms.toFixed(2) + " ms";
+          document.getElementById("resHzSync").textContent = Math.round(sync) + " RPM";
+          document.getElementById("resHzAct").textContent = act.toFixed(1) + " RPM";
+        }
+        ["kwhW", "kwhH", "kwhD", "kwhR", "hzVal", "hzPoles", "hzSlip"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", calcKwhHz);
+        });
+
+        // =====================================================================
+        // 7. CONVERTER & SAVED NOTES
+        // =====================================================================
+        const CONV_DATA = {
+          length: [
+            { k: "mm", l: "Millimeter (mm)", f: 0.001, d: 25.4 },
+            { k: "cm", l: "Centimeter (cm)", f: 0.01 },
+            { k: "m", l: "Meter (m)", f: 1 },
+            { k: "inch", l: "Inch (in)", f: 0.0254 },
+            { k: "thou", l: "Thou / Mil (0.001 in)", f: 0.0000254 },
+            { k: "ft", l: "Feet (ft)", f: 0.3048 }
+          ],
+          pressure: [
+            { k: "bar", l: "Bar", f: 100000, d: 1 },
+            { k: "psi", l: "PSI (lbf/in²)", f: 6894.757 },
+            { k: "kpa", l: "Kilopascal (kPa)", f: 1000 },
+            { k: "mpa", l: "Megapascal (MPa)", f: 1000000 },
+            { k: "kgf", l: "kgf/cm²", f: 98066.5 }
+          ],
+          torque: [
+            { k: "nm", l: "Newton-meter (N·m)", f: 1, d: 10 },
+            { k: "ftlbs", l: "Foot-pounds (ft·lbs)", f: 1.355818 },
+            { k: "inlbs", l: "Inch-pounds (in·lbs)", f: 0.112985 },
+            { k: "kgfm", l: "kgf·m", f: 9.80665 }
+          ],
+          temp: [
+            { k: "c", l: "Celsius (°C)", d: 25 },
+            { k: "f", l: "Fahrenheit (°F)" },
+            { k: "k", l: "Kelvin (K)" }
+          ],
+          mass: [
+            { k: "g", l: "Gram (g)", f: 0.001, d: 1000 },
+            { k: "kg", l: "Kilogram (kg)", f: 1 },
+            { k: "ton", l: "Metric Ton (t)", f: 1000 },
+            { k: "lb", l: "Pound (lb)", f: 0.453592 }
+          ]
+        };
+
+        let curConv = "length";
+        function renderConverter(cat) {
+          curConv = cat;
+          const items = CONV_DATA[cat];
+          const grid = document.getElementById("convFieldsGrid");
+          grid.innerHTML = items
+            .map((u) => `<div class="field"><label>${u.l}</label><input type="number" step="any" id="cv_${u.k}" /></div>`)
+            .join("");
+
+          items.forEach((u) => {
+            const inp = document.getElementById("cv_" + u.k);
+            inp.addEventListener("input", () => onConvInput(u.k, inp.value));
+          });
+
+          const first = items.find((x) => x.d !== undefined) || items[0];
+          document.getElementById("cv_" + first.k).value = first.d;
+          onConvInput(first.k, first.d.toString());
+        }
+
+        function onConvInput(key, raw) {
+          const items = CONV_DATA[curConv];
+          const num = parseFloat(raw);
+          if (raw === "" || isNaN(num)) {
+            items.forEach((u) => { if (u.k !== key) document.getElementById("cv_" + u.k).value = ""; });
+            return;
+          }
+          if (curConv === "temp") {
+            let c = num;
+            if (key === "f") c = ((num - 32) * 5) / 9;
+            if (key === "k") c = num - 273.15;
+            if (key !== "c") document.getElementById("cv_c").value = Number(c.toFixed(3));
+            if (key !== "f") document.getElementById("cv_f").value = Number(((c * 9) / 5 + 32).toFixed(3));
+            if (key !== "k") document.getElementById("cv_k").value = Number((c + 273.15).toFixed(3));
+            return;
+          }
+          const src = items.find((x) => x.k === key);
+          const base = num * src.f;
+          items.forEach((u) => {
+            if (u.k !== key) document.getElementById("cv_" + u.k).value = Number((base / u.f).toPrecision(6));
+          });
+        }
+
+        document.querySelectorAll("#convTabs .pill").forEach((b) => {
+          b.addEventListener("click", () => {
+            document.querySelectorAll("#convTabs .pill").forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            renderConverter(b.getAttribute("data-conv"));
+          });
+        });
+
+        // Saved Notes
+        const NOTE_KEY = "engikit_pro_visual_notes_v1";
+        let notes = [];
+        try {
+          notes = JSON.parse(localStorage.getItem(NOTE_KEY) || "[]");
+        } catch (e) { notes = []; }
+
+        function addSavedNote(title, val) {
+          notes.unshift({ id: Date.now().toString(), title, val, date: new Date().toLocaleDateString() });
+          try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); } catch (e) {}
+          renderNotes();
+          showToast("Saved to Notes!");
+        }
+
+        function renderNotes() {
+          const q = document.getElementById("noteFilterInp").value.trim().toLowerCase();
+          const box = document.getElementById("notesListBox");
+          const list = q ? notes.filter((n) => n.title.toLowerCase().includes(q) || n.val.toLowerCase().includes(q)) : notes;
+
+          if (list.length === 0) {
+            box.innerHTML = `<p class="hint-text" style="text-align:center; margin-top:12px;">No saved entries yet.</p>`;
+            return;
+          }
+          box.innerHTML = list
+            .map(
+              (n) => `<div class="note-card">
+                <div>
+                  <h4>${n.title.replace(/</g, "&lt;")}</h4>
+                  <p>${n.val.replace(/</g, "&lt;")}</p>
+                  <small>${n.date}</small>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn" data-cp="${n.id}">Copy</button>
+                  <button type="button" class="btn btn-danger" data-dl="${n.id}">✕</button>
+                </div>
+              </div>`
+            )
+            .join("");
+
+          box.querySelectorAll("[data-cp]").forEach((b) => {
+            b.addEventListener("click", () => {
+              const found = notes.find((x) => x.id === b.getAttribute("data-cp"));
+              if (found) copyText(`${found.title}: ${found.val}`);
+            });
+          });
+          box.querySelectorAll("[data-dl]").forEach((b) => {
+            b.addEventListener("click", () => {
+              notes = notes.filter((x) => x.id !== b.getAttribute("data-dl"));
+              try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); } catch (e) {}
+              renderNotes();
+            });
+          });
+        }
+
+        document.getElementById("saveManualNoteBtn").addEventListener("click", () => {
+          const t = document.getElementById("noteLabelInp");
+          const v = document.getElementById("noteValInp");
+          if (!v.value.trim()) return;
+          addSavedNote(t.value.trim() || "Saved Note", v.value.trim());
+          t.value = ""; v.value = "";
+        });
+        document.getElementById("noteFilterInp").addEventListener("input", renderNotes);
+
+        // Initialize all modules
+        applyTranslations();
+        applyCncPreset();
+        calcTapDie();
+        calcPilotDrill();
+        calcGear();
+        calcIso();
+        solveOhm();
+        calcWa();
+        calcKwhHz();
+        renderConverter("length");
+        renderNotes();
+      } catch (err) {
+        console.error("MechMate Init Error:", err);
+      }
+    });
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabs = [...document.querySelectorAll('.mm-bottom-nav button')];
+      const screens = {home:'homeScreen',tools:'toolsScreen',saved:'savedScreen',history:'historyScreen',profile:'profileScreen'};
+      const showTab = (tab) => {
+        document.body.classList.remove('mm-tools-mode');
+        Object.values(screens).forEach(id => document.getElementById(id)?.classList.remove('active'));
+        document.getElementById(screens[tab] || 'homeScreen')?.classList.add('active');
+        tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        window.scrollTo({top:0,behavior:'smooth'});
+      };
+      const categoryMain = {cnc:'cnc',mech:'mech',elec:'elec',util:'util'};
+      const openTool = (id) => {
+        const map = {'sec-cnc-vc':'cnc','sec-cnc-tapdie':'cnc','sec-cnc-pilot':'cnc','sec-mech-gear':'mech','sec-mech-iso':'mech','sec-elec-ohm':'elec','sec-elec-wa':'elec','sec-elec-kwh':'elec','sec-util-conv':'util','sec-util-notes':'util'};
+        const main = map[id] || 'cnc';
+        document.querySelector(`#mainCatNav [data-main="${main}"]`)?.click();
+        const sub = document.querySelector(`#subCatBar [data-sub="${id}"]`);
+        if (sub) sub.click();
+        document.body.classList.add('mm-tools-mode');
+        document.querySelectorAll('.mm-screen').forEach(s => s.classList.remove('active'));
+        tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === 'tools'));
+        window.scrollTo({top:0,behavior:'smooth'});
+      };
+      tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.go)));
+      document.querySelectorAll('[data-category]').forEach(b => b.addEventListener('click', () => {
+        showTab('tools');
+        const first = {cnc:'sec-cnc-vc',mech:'sec-mech-gear',elec:'sec-elec-ohm',util:'sec-util-conv'}[b.dataset.category];
+        openTool(first);
+      }));
+      document.querySelectorAll('[data-open-tool]').forEach(b => b.addEventListener('click', () => openTool(b.dataset.openTool)));
+      const search = document.getElementById('toolSearch');
+      search?.addEventListener('input', () => {
+        const q = search.value.toLowerCase();
+        document.querySelectorAll('#mmToolList button').forEach(b => b.hidden = !b.innerText.toLowerCase().includes(q));
+      });
+      document.getElementById('searchBtn')?.addEventListener('click', () => { showTab('tools'); search?.focus(); });
+      document.getElementById('profileBtn')?.addEventListener('click', () => showTab('profile'));
+      document.getElementById('profileLangBtn')?.addEventListener('click', () => document.getElementById('langBtn')?.click());
+      // Launch the dashboard first; original calculators remain available under Tools.
+      showTab('home');
+    });
+  </script>
+</body>
+</html>
