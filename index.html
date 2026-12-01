@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090e1a" />
   <meta name="description" content="MechMate by OPPORTUNITY — practical CNC, mechanical and electrical engineering calculators and workshop tools." />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>MechMate — Engineering Workspace by OPPORTUNITY</title>
   <style>
     :root {
@@ -2501,6 +2507,13 @@
       // Launch the dashboard first; original calculators remain available under Tools.
       showTab('home');
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('SW registration failed:', err));
+      });
+    }
   </script>
 </body>
 </html>
